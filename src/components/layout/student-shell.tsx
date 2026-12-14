@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BookOpen, LayoutDashboard, MessagesSquare, Shield, UserRound } from "lucide-react";
+import { BookOpen, LayoutDashboard, MessagesSquare, Shield, UserRound, Video } from "lucide-react";
 import { LearnLockup } from "@/components/brand/hyrax-logo";
 import { BottomNavLink, SideNavLink, type NavItem } from "@/components/layout/nav-link";
 import { SignOutButton } from "@/components/layout/sign-out-button";
@@ -7,11 +7,12 @@ import type { CurrentUser } from "@/lib/guards";
 import { can } from "@/lib/permissions";
 
 /** The signed-in student layout: side navigation on desktop, bottom navigation on phones. */
-export function StudentShell({ user, telegramUrl, children }: { user: CurrentUser; telegramUrl: string; children: React.ReactNode }) {
+export function StudentShell({ user, banner, children }: { user: CurrentUser; banner?: React.ReactNode; children: React.ReactNode }) {
   const items: NavItem[] = [
     { href: "/dashboard", label: "Dashboard", icon: <LayoutDashboard />, exact: true },
     { href: "/learn", label: "Course", icon: <BookOpen /> },
-    ...(telegramUrl ? [{ href: telegramUrl, label: "Community", icon: <MessagesSquare />, external: true }] : []),
+    { href: "/live", label: "Live", icon: <Video /> },
+    { href: "/community", label: "Community", icon: <MessagesSquare /> },
     { href: "/account", label: "Account", icon: <UserRound /> },
   ];
   const isStaff = can(user.role, "admin.access");
@@ -32,7 +33,7 @@ export function StudentShell({ user, telegramUrl, children }: { user: CurrentUse
         <Link href="/dashboard" aria-label="Learn Hyrax dashboard" className="text-lg"><LearnLockup /></Link>
         {isStaff && <Link href="/admin" className="text-sm font-semibold text-muted">Admin</Link>}
       </header>
-      <main id="main" className="flex-1 px-5 pt-6 pb-28 sm:px-8 lg:px-12 lg:pt-10 lg:pb-16">{children}</main>
+      <main id="main" className="flex-1 px-5 pt-6 pb-28 sm:px-8 lg:px-12 lg:pt-10 lg:pb-16">{banner}{children}</main>
       <nav aria-label="Student" className="fixed inset-x-0 bottom-0 z-30 flex border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden">
         {items.map((item) => <BottomNavLink key={item.href} item={item} />)}
       </nav>

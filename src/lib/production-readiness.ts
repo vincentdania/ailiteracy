@@ -30,5 +30,6 @@ export function productionReadinessWarnings(environment: Environment = process.e
   if (!environment.RECAPTCHA_SITE_KEY && !environment.RECAPTCHA_SECRET_KEY) warnings.push("RECAPTCHA_DISABLED");
   if (Boolean(environment.AUTH_GOOGLE_ID) !== Boolean(environment.AUTH_GOOGLE_SECRET)) warnings.push("GOOGLE_OAUTH_KEY_PAIR");
   if (environment.PAYSTACK_SECRET_KEY?.startsWith("sk_test_") && environment.APP_ENV === "production") warnings.push("PAYSTACK_TEST_KEY_IN_PRODUCTION");
+  if (!configured(environment.CRON_SECRET, 24)) warnings.push("CRON_SECRET_MISSING");
   return warnings;
 }

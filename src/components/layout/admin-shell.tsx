@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, ClipboardCheck, Gauge, ScrollText, Users } from "lucide-react";
+import { ArrowLeft, ClipboardCheck, Gauge, MessageSquareText, ScrollText, Settings, Users, Video } from "lucide-react";
 import { LearnLockup } from "@/components/brand/hyrax-logo";
 import { SideNavLink, type NavItem } from "@/components/layout/nav-link";
 import { SignOutButton } from "@/components/layout/sign-out-button";
@@ -11,6 +11,9 @@ const ITEMS: (NavItem & { permission: Permission })[] = [
   { href: "/admin", label: "Overview", icon: <Gauge />, exact: true, permission: "admin.access" },
   { href: "/admin/users", label: "People", icon: <Users />, permission: "students.view" },
   { href: "/admin/submissions", label: "Submissions", icon: <ClipboardCheck />, permission: "submissions.review" },
+  { href: "/admin/live", label: "Live classes", icon: <Video />, permission: "liveClasses.manage" },
+  { href: "/admin/suggestions", label: "Suggestions", icon: <MessageSquareText />, permission: "suggestions.manage" },
+  { href: "/admin/settings", label: "Settings", icon: <Settings />, permission: "settings.manage" },
   { href: "/admin/audit", label: "Audit log", icon: <ScrollText />, permission: "audit.view" },
 ];
 

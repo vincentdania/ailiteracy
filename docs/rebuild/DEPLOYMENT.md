@@ -68,6 +68,16 @@ Payments made on the new platform before a rollback stay in the new database and
 
 Because the old site's records are deleted at cutover (step 6), there is no legacy host. Existing students are not migrated. Before step 6, export from the backup any list Vincent wants, for example the emails of buyers whose 3-month access has not ended, so he can contact them or grant them the new course from the admin.
 
+## Scheduled job (live class reminders and recording emails)
+
+The app sends class reminders and "recording available" emails when `POST /api/cron/run` is called with `Authorization: Bearer $CRON_SECRET`. Add this to the server's crontab after cutover. It runs every 10 minutes and only reaches the app on localhost:
+
+```bash
+*/10 * * * * . /home/vincent/apps/learnhyrax/.env && curl -fsS -m 120 -X POST -H "Authorization: Bearer $CRON_SECRET" http://127.0.0.1:3200/api/cron/run > /dev/null
+```
+
+`CRON_SECRET` must be at least 24 characters. Without it the endpoint answers 404 and `/api/health` lists the warning `CRON_SECRET_MISSING`. Overlapping runs are safe, because each class is claimed before anyone is emailed.
+
 ## Backups after launch
 
 Nightly: `pg_dump -Fc` of the `learnhyrax` database and a tar of the `uploads` volume to `/home/vincent/backups/learnhyrax/`, keeping 14 days. The script and cron line arrive with Phase 7.
