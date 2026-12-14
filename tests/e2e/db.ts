@@ -1,3 +1,4 @@
+import type { Page } from "@playwright/test";
 import { PrismaClient } from "@prisma/client";
 
 const url = process.env.E2E_DATABASE_URL;
@@ -14,3 +15,10 @@ export async function createAccount(role: "STUDENT" | "INSTRUCTOR" | "ADMIN", la
 }
 
 export const PASSWORD = "Passw0rd!long";
+
+export async function signIn(page: Page, email: string, password = PASSWORD) {
+  await page.goto("/login");
+  await page.getByLabel("Email address").fill(email);
+  await page.getByLabel("Password", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "Sign in" }).click();
+}

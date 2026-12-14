@@ -1,12 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { createAccount, db, PASSWORD, uniqueEmail } from "./db";
-
-async function signIn(page: Page, email: string, password = PASSWORD) {
-  await page.goto("/login");
-  await page.getByLabel("Email address").fill(email);
-  await page.getByLabel("Password", { exact: true }).fill(password);
-  await page.getByRole("button", { name: "Sign in" }).click();
-}
+import { createAccount, db, PASSWORD, signIn, uniqueEmail } from "./db";
 
 async function expectNoHorizontalScroll(page: Page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);

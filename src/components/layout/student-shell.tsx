@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LayoutDashboard, MessagesSquare, Shield, UserRound } from "lucide-react";
+import { BookOpen, LayoutDashboard, MessagesSquare, Shield, UserRound } from "lucide-react";
 import { LearnLockup } from "@/components/brand/hyrax-logo";
 import { BottomNavLink, SideNavLink, type NavItem } from "@/components/layout/nav-link";
 import { SignOutButton } from "@/components/layout/sign-out-button";
@@ -10,6 +10,7 @@ import { can } from "@/lib/permissions";
 export function StudentShell({ user, telegramUrl, children }: { user: CurrentUser; telegramUrl: string; children: React.ReactNode }) {
   const items: NavItem[] = [
     { href: "/dashboard", label: "Dashboard", icon: <LayoutDashboard />, exact: true },
+    { href: "/learn", label: "Course", icon: <BookOpen /> },
     ...(telegramUrl ? [{ href: telegramUrl, label: "Community", icon: <MessagesSquare />, external: true }] : []),
     { href: "/account", label: "Account", icon: <UserRound /> },
   ];

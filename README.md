@@ -30,6 +30,8 @@ pnpm lint && pnpm typecheck
 pnpm test                                    # unit tests
 TEST_DATABASE_URL=postgresql://…/learnhyrax_test pnpm test   # plus integration tests (the database is emptied)
 pnpm build
-# Browser tests on phone and desktop sizes, against a running `pnpm start` that uses E2E_DATABASE_URL:
+# Browser tests on phone and desktop sizes, against a running `pnpm start` that uses E2E_DATABASE_URL.
+# Payments go to a local mock Paystack (started by Playwright), so start the app with
+# PAYSTACK_API_BASE=http://127.0.0.1:4010 PAYSTACK_SECRET_KEY=sk_test_e2e_mock INTEGRATION_MODE=mock.
 PLAYWRIGHT_BASE_URL=http://127.0.0.1:3000 E2E_DATABASE_URL=postgresql://…/learnhyrax_e2e pnpm test:e2e
 ```
