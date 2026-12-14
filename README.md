@@ -6,7 +6,7 @@ The platform behind [learn.hyrax.ng](https://learn.hyrax.ng): one flagship cours
 
 - [Architecture](docs/rebuild/ARCHITECTURE.md)
 - [Environment variables](docs/rebuild/ENVIRONMENT.md)
-- [Staging, cutover and rollback](docs/rebuild/DEPLOYMENT.md)
+- [Pre-launch check, cutover and rollback](docs/rebuild/DEPLOYMENT.md)
 - [Design rules](AGENTS.md)
 
 ## Local development

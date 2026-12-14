@@ -1,32 +1,26 @@
-# Deploying the rebuild: staging, cutover and rollback
+# Deploying the rebuild: pre-launch check, cutover and rollback
 
 The old Academy keeps running untouched at `/home/vincent/apps/ailiteracy-next` (Compose project `ailiteracy-next`) until cutover. Its cron job auto-deploys `main` every 5 minutes, so **the rebuild lives on the `rebuild` branch and must not be merged into `main` before cutover**.
 
-## 1. Staging (no effect on the live site)
+## 1. Private pre-launch check (no staging site)
 
-Prerequisites, done once by Vincent:
-
-- DNS: an `A` record for `staging.learn.hyrax.ng` pointing to the same server IP as `learn.hyrax.ng`.
-- Paystack dashboard, **Test mode** settings: test webhook URL `https://staging.learn.hyrax.ng/api/webhooks/paystack`. The live webhook URL is not touched.
-- Google Cloud OAuth client: add `https://staging.learn.hyrax.ng/api/auth/callback/google`.
-
-On the server:
+Vincent decided on 2026-12-14 not to run a public staging site. Instead, the new app is started on the server **without a public route** and checked through an SSH tunnel before cutover. The base `docker-compose.yml` listens only on `127.0.0.1:3200`, so nobody outside the server can reach it.
 
 ```bash
 ssh hetzner-vincent
-git clone -b rebuild https://github.com/vincentdania/ailiteracy.git /home/vincent/apps/learnhyrax-staging
-cd /home/vincent/apps/learnhyrax-staging
-cp .env.production.example .env   # fill in: staging host, new secrets, Paystack TEST keys
+git clone -b rebuild https://github.com/vincentdania/ailiteracy.git /home/vincent/apps/learnhyrax
+cd /home/vincent/apps/learnhyrax
+cp .env.production.example .env   # fill in: APP_HOST=learn.hyrax.ng, new secrets, live keys copied from the old .env
 chmod 600 .env
-C="docker compose -p learnhyrax-staging -f docker-compose.yml -f docker-compose.staging.yml"
+C="docker compose -p learnhyrax -f docker-compose.yml"
 $C up -d --build
 $C logs -f migrate app   # wait for "Seeded" and a healthy app
-curl -s https://staging.learn.hyrax.ng/api/health
+curl -s http://127.0.0.1:3200/api/health
 ```
 
-Make yourself admin: sign up on staging, confirm the email, set `ADMIN_BOOTSTRAP_EMAIL` in `.env`, then `$C run --rm migrate`.
+From the Mac: `ssh -L 3200:127.0.0.1:3200 hetzner-vincent`, then open `http://localhost:3200`. Check pages, sign-up email, lessons, quizzes, uploads and admin. Do **not** pay through the tunnel: Paystack would send its callback to the live domain. Payments are covered by the automated tests against a mock Paystack and are checked once more right after cutover (step 5).
 
-Update staging after new commits: `git pull && $C up -d --build`.
+Make yourself admin: sign up through the tunnel, confirm the email, set `ADMIN_BOOTSTRAP_EMAIL` in `.env`, then `$C run --rm migrate`.
 
 ## 2. Cutover (needs Vincent's go-ahead)
 
@@ -42,7 +36,7 @@ Do this at a quiet time. Expected downtime: about one minute.
    git rev-parse HEAD > $B/old-commit.txt
    ```
 2. **Stop the old auto-deploy:** comment out the `academy-deploy.sh` line with `crontab -e`.
-3. **Prepare production:** clone `rebuild` to `/home/vincent/apps/learnhyrax`, create `.env` with `APP_ENV=production`, `APP_HOST=learn.hyrax.ng`, `NEXTAUTH_URL=https://learn.hyrax.ng`, fresh secrets and the **existing live** Paystack, Resend, Google and reCAPTCHA values copied from the old `.env`.
+3. **Prepare production:** the checkout from step 1 is already running privately. Make sure `.env` has `APP_HOST=learn.hyrax.ng`, `NEXTAUTH_URL=https://learn.hyrax.ng` and the **existing live** Paystack, Resend, Google and reCAPTCHA values copied from the old `.env`.
 4. **Switch traffic:** remove the old app's public router, then start the new one with production routing.
    ```bash
    # Old app: keep it and its database running, but without the learn.hyrax.ng router.

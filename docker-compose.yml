@@ -1,4 +1,4 @@
-# Learn Hyrax application stack. Combine with docker-compose.staging.yml or
+# Learn Hyrax application stack. On its own it listens only on 127.0.0.1:${APP_PORT} (no public route); combine with
 # docker-compose.production.yml for routing. Values come from .env next to this file.
 services:
   migrate:
@@ -19,7 +19,7 @@ services:
         NEXTAUTH_URL: ${NEXTAUTH_URL:?set NEXTAUTH_URL}
     environment:
       NODE_ENV: production
-      APP_ENV: ${APP_ENV:-staging}
+      APP_ENV: ${APP_ENV:-production}
       DATABASE_URL: postgresql://learnhyrax:${POSTGRES_PASSWORD}@db:5432/learnhyrax?schema=public&connection_limit=10
       REDIS_URL: redis://redis:6379
       AUTH_SECRET: ${AUTH_SECRET:?set AUTH_SECRET}

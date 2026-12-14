@@ -4,8 +4,8 @@ Values live in the server's `.env` next to the Compose files. Templates: `.env.e
 
 | Variable | Required | Purpose |
 | --- | --- | --- |
-| `APP_ENV` | yes | `staging` or `production` |
-| `APP_HOST` | yes | Host Traefik routes to the app: `staging.learn.hyrax.ng`, later `learn.hyrax.ng` |
+| `APP_ENV` | yes | `production` (the default) |
+| `APP_HOST` | yes | Host Traefik routes to the app at cutover: `learn.hyrax.ng` |
 | `NEXTAUTH_URL` | yes | Public base URL with `https://`; used in emails and Paystack callbacks |
 | `APP_PORT` | no | Host port bound to 127.0.0.1 (default 3200) |
 | `POSTGRES_PASSWORD` | yes | Password for the new `learnhyrax` database |
