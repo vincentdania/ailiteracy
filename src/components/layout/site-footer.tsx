@@ -1,25 +1,27 @@
 import Link from "next/link";
-import { HyraxWordmark } from "@/components/brand/hyrax-logo";
+import { LearnLockup } from "@/components/brand/hyrax-logo";
+
+const links = [
+  { href: "/#why-agents", label: "Why agents" },
+  { href: "/#curriculum", label: "4-week journey" },
+  { href: "/#starter-kit", label: "Starter Kit" },
+  { href: "/#faq", label: "FAQ" },
+  { href: "/verify", label: "Verify a certificate" },
+  { href: "/login", label: "Sign in" },
+];
 
 export function SiteFooter() {
-  return <footer className="mt-24 border-t border-line bg-sand">
-    <div className="shell grid gap-8 py-12 sm:grid-cols-[1.4fr_1fr_1fr]">
-      <div className="grid content-start gap-3">
-        <HyraxWordmark className="h-6 w-auto text-ink" title="Hyrax" />
-        <p className="max-w-sm text-sm text-muted">Practical AI education from Hyrax. Build, customise and deploy AI agents that work for you.</p>
+  return <footer className="border-t border-outline-variant bg-surface">
+    <div className="shell flex flex-col gap-8 py-10 md:flex-row md:items-center md:justify-between">
+      <div className="flex flex-col gap-2">
+        <LearnLockup className="text-lg" />
+        <p className="text-sm text-muted">Hyrax · The AI Enablement Company · learn.hyrax.ng</p>
       </div>
-      <nav aria-label="Course" className="grid content-start gap-2 text-sm">
-        <p className="font-semibold">Course</p>
-        <Link className="text-muted hover:text-ink" href="/#curriculum">Curriculum</Link>
-        <Link className="text-muted hover:text-ink" href="/#pricing">Pricing</Link>
-        <Link className="text-muted hover:text-ink" href="/#faq">FAQ</Link>
-      </nav>
-      <nav aria-label="Account" className="grid content-start gap-2 text-sm">
-        <p className="font-semibold">Account</p>
-        <Link className="text-muted hover:text-ink" href="/login">Sign in</Link>
-        <Link className="text-muted hover:text-ink" href="/signup">Create an account</Link>
+      <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+        {links.map((link) => <Link key={link.href} href={link.href} className="text-muted transition-colors hover:text-primary">{link.label}</Link>)}
+        <Link href="/signup" className="font-semibold text-secondary hover:text-primary">Enrol now</Link>
       </nav>
     </div>
-    <div className="shell border-t border-line py-5 text-xs text-subtle">© {new Date().getFullYear()} Hyrax. All rights reserved.</div>
+    <div className="shell border-t border-outline-variant py-5 text-xs text-subtle">© {new Date().getFullYear()} Hyrax. All rights reserved.</div>
   </footer>;
 }

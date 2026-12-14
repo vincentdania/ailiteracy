@@ -1,10 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Public_Sans } from "next/font/google";
+import { Inter, Inter_Tight, Source_Code_Pro } from "next/font/google";
 import "./globals.css";
 import { siteUrl } from "@/lib/utils";
 
-const fraunces = Fraunces({ subsets: ["latin"], weight: ["600", "700"], variable: "--font-fraunces", display: "swap" });
-const publicSans = Public_Sans({ subsets: ["latin"], weight: ["400", "600"], variable: "--font-public-sans", display: "swap" });
+const interTight = Inter_Tight({ subsets: ["latin"], weight: ["600", "700"], variable: "--font-inter-tight", display: "swap" });
+const inter = Inter({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-inter", display: "swap" });
+const sourceCodePro = Source_Code_Pro({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-source-code-pro", display: "swap" });
 
 const description = "Learn how to deploy, customise and operate Hermes Agent as your personal AI assistant. A practical, self-paced course from Hyrax with weekly live classes.";
 
@@ -22,8 +23,8 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
-export const viewport: Viewport = { themeColor: "#10294f", colorScheme: "light", width: "device-width", initialScale: 1, viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: "#0b132b", colorScheme: "light", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en-NG" className={`${fraunces.variable} ${publicSans.variable}`}><body>{children}</body></html>;
+  return <html lang="en-NG" className={`${interTight.variable} ${inter.variable} ${sourceCodePro.variable}`}><body>{children}</body></html>;
 }

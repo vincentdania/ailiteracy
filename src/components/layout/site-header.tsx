@@ -5,30 +5,31 @@ import { buttonClasses } from "@/components/ui/button";
 import { getCurrentUser } from "@/lib/guards";
 
 const links = [
-  { href: "/#curriculum", label: "Curriculum" },
-  { href: "/#how-it-works", label: "How it works" },
-  { href: "/#pricing", label: "Pricing" },
+  { href: "/#why-agents", label: "Why agents" },
+  { href: "/#builds", label: "What you'll build" },
+  { href: "/#curriculum", label: "4-week journey" },
+  { href: "/#starter-kit", label: "Starter Kit" },
   { href: "/#faq", label: "FAQ" },
 ];
 
 export async function SiteHeader() {
   const user = await getCurrentUser();
-  return <header className="sticky top-0 z-40 border-b border-line/80 bg-paper/95 backdrop-saturate-150">
-    <div className="shell flex h-16 items-center justify-between gap-4">
-      <Link href="/" aria-label="Learn Hyrax home" className="text-xl"><LearnLockup /></Link>
-      <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
-        {links.map((link) => <Link key={link.href} href={link.href} className="rounded-lg px-3 py-2 text-sm font-semibold text-muted hover:bg-sand hover:text-ink">{link.label}</Link>)}
+  return <header className="sticky top-0 z-40 border-b border-outline-variant bg-paper">
+    <div className="shell flex h-20 items-center justify-between gap-6">
+      <Link href="/" aria-label="Hyrax AI Academy home" className="shrink-0 text-xl"><LearnLockup /></Link>
+      <nav aria-label="Main" className="hidden items-center gap-7 lg:flex">
+        {links.map((link) => <Link key={link.href} href={link.href} className="text-sm font-semibold text-on-surface-variant transition-colors hover:text-primary">{link.label}</Link>)}
       </nav>
-      <div className="flex items-center gap-2">
+      <div className="flex shrink-0 items-center gap-3">
         {user ? <Link href="/dashboard" className={buttonClasses({ size: "sm" })}>My dashboard</Link> : <>
-          <Link href="/login" className={buttonClasses({ variant: "ghost", size: "sm", className: "hidden sm:inline-flex" })}>Sign in</Link>
+          <Link href="/login" className="hidden px-3 py-2 text-sm font-semibold text-primary transition-colors hover:text-secondary sm:inline-flex">Sign in</Link>
           <Link href="/signup" className={buttonClasses({ size: "sm" })}>Enrol now</Link>
         </>}
-        <details className="relative md:hidden">
-          <summary aria-label="Open menu" className="grid size-10 cursor-pointer list-none place-items-center rounded-lg hover:bg-sand [&::-webkit-details-marker]:hidden"><Menu aria-hidden className="size-5" /></summary>
-          <nav aria-label="Mobile" className="card absolute right-0 mt-2 grid w-56 gap-1 p-2">
-            {links.map((link) => <Link key={link.href} href={link.href} className="rounded-lg px-3 py-2.5 font-semibold hover:bg-sand">{link.label}</Link>)}
-            {!user && <Link href="/login" className="rounded-lg px-3 py-2.5 font-semibold hover:bg-sand">Sign in</Link>}
+        <details className="relative lg:hidden">
+          <summary aria-label="Open menu" className="grid size-10 cursor-pointer list-none place-items-center rounded hover:bg-surface-low [&::-webkit-details-marker]:hidden"><Menu aria-hidden className="size-5" /></summary>
+          <nav aria-label="Mobile" className="absolute right-0 mt-2 grid w-60 gap-1 rounded border border-primary bg-surface p-2">
+            {links.map((link) => <Link key={link.href} href={link.href} className="rounded px-3 py-2.5 font-semibold hover:bg-surface-low">{link.label}</Link>)}
+            {!user && <Link href="/login" className="rounded px-3 py-2.5 font-semibold hover:bg-surface-low">Sign in</Link>}
           </nav>
         </details>
       </div>

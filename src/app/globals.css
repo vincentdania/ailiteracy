@@ -1,38 +1,83 @@
 @import "tailwindcss";
 
 /*
- * Learn Hyrax design tokens.
- * Warm paper background, Hyrax navy for text and primary actions, one amber
- * accent for highlights. No gradients, glows or glass. See AGENTS.md.
+ * Learn Hyrax design tokens (Hyrax AI Academy design, Dec 2026).
+ * Cool off-white background, deep navy for text and primary actions, royal blue for links
+ * and focus, yellow, green and coral as small flat accents. Crisp 4–8px corners, hairline
+ * borders, no shadows, gradients or glass. See AGENTS.md.
  */
 @theme {
-  --font-sans: var(--font-public-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-fraunces), Georgia, serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --font-weight-bold: 600;
-  --font-weight-extrabold: 600;
-  --font-weight-black: 600;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-inter-tight), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-source-code-pro), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-weight-bold: 700;
+  --font-weight-extrabold: 700;
+  --font-weight-black: 700;
 
-  --color-paper: #faf7f2;
-  --color-sand: #f2ece4;
+  /* Core palette used across the app. */
+  --color-paper: #f8f9fb;
+  --color-sand: #f3f4f6;
   --color-surface: #ffffff;
-  --color-line: #e5ded4;
-  --color-line-strong: #cfc6b8;
-  --color-ink: #10294f;
-  --color-ink-hover: #1c3a65;
-  --color-body: #26324a;
-  --color-muted: #4d5768;
-  --color-subtle: #5f6878;
-  --color-accent: #c8742b;
-  --color-accent-ink: #8a4b14;
-  --color-accent-soft: #f6e7d8;
-  --color-success: #146c43;
-  --color-success-soft: #e6f4ec;
-  --color-warning: #8a5a00;
-  --color-warning-soft: #fdf3dc;
-  --color-danger: #b3261e;
-  --color-danger-soft: #fdeceb;
-  --color-info-soft: #eaf0f8;
+  --color-line: #c6c6ce;
+  --color-line-strong: #76767e;
+  --color-ink: #0b132b;
+  --color-ink-hover: #1d4ed8;
+  --color-body: #191c1e;
+  --color-muted: #45464d;
+  --color-subtle: #5b5c63;
+  --color-accent: #1d4ed8;
+  --color-accent-ink: #0039b5;
+  --color-accent-soft: #dce1ff;
+  --color-success: #116632;
+  --color-success-soft: #e3f4e8;
+  --color-warning: #7a5200;
+  --color-warning-soft: #fff4d1;
+  --color-danger: #ba1a1a;
+  --color-danger-soft: #ffdad6;
+  --color-info-soft: #dce1ff;
+
+  /* Design-system names used by the marketing pages. */
+  --color-primary: #0b132b;
+  --color-primary-container: #131a33;
+  --color-secondary: #1d4ed8;
+  --color-secondary-container: #dce1ff;
+  --color-on-secondary-container: #001551;
+  --color-yellow: #fbbc0e;
+  --color-coral: #e63946;
+  --color-green: #15803d;
+  --color-surface-low: #f3f4f6;
+  --color-surface-mid: #edeef0;
+  --color-outline: #76767e;
+  --color-outline-variant: #c6c6ce;
+  --color-on-surface-variant: #45464d;
+  --color-inverse-on-surface: #f0f1f3;
+  --color-inverse-primary: #bec5e5;
+
+  --text-display-lg: 3.5rem;
+  --text-display-lg--line-height: 3.875rem;
+  --text-display-lg--letter-spacing: -0.07rem;
+  --text-display-lg-mobile: 2.25rem;
+  --text-display-lg-mobile--line-height: 2.625rem;
+  --text-display-lg-mobile--letter-spacing: -0.03rem;
+  --text-headline-lg: 2.25rem;
+  --text-headline-lg--line-height: 2.625rem;
+  --text-headline-lg--letter-spacing: -0.03rem;
+  --text-headline-lg-mobile: 1.625rem;
+  --text-headline-lg-mobile--line-height: 2rem;
+  --text-headline-lg-mobile--letter-spacing: -0.016rem;
+  --text-headline-md: 1.75rem;
+  --text-headline-md--line-height: 2.125rem;
+  --text-headline-md--letter-spacing: -0.025rem;
+  --text-mono-sm: 0.75rem;
+  --text-mono-sm--line-height: 1rem;
+  --text-mono-sm--letter-spacing: 0.016rem;
+
+  --radius-sm: 0.125rem;
+  --radius: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.375rem;
+  --radius-xl: 0.375rem;
+  --radius-2xl: 0.5rem;
 
   /* A slightly larger type scale for adult readers on phones. */
   --text-xs: 0.8125rem;
@@ -46,8 +91,8 @@
   --text-xl: 1.375rem;
   --text-xl--line-height: 1.45;
 
-  --radius-card: 1rem;
-  --shadow-card: 0 1px 2px rgba(16, 41, 79, 0.04), 0 4px 16px rgba(16, 41, 79, 0.05);
+  --radius-card: 0.375rem;
+  --shadow-card: none;
 
   --animate-fade-up: fade-up 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   @keyframes fade-up {
@@ -76,20 +121,20 @@
   img, svg { max-width: 100%; }
 
   :where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
-    outline: 3px solid var(--color-accent);
+    outline: 2px solid var(--color-secondary);
     outline-offset: 2px;
-    border-radius: 6px;
+    border-radius: 4px;
   }
 }
 
 @layer components {
   .shell { width: min(1200px, 100% - 2.5rem); margin-inline: auto; }
   .shell-narrow { width: min(760px, 100% - 2.5rem); margin-inline: auto; }
-  .eyebrow { font-size: var(--text-xs); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-accent-ink); }
-  .display { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+  .eyebrow { font-family: var(--font-mono); font-size: 0.75rem; line-height: 1rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-secondary); }
+  .display { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.025em; line-height: 1.12; text-wrap: balance; }
   .card { background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
   .link { font-weight: 600; text-decoration: underline; text-decoration-color: var(--color-accent); text-underline-offset: 3px; }
-  .skip-link { position: absolute; left: 1rem; top: -4rem; z-index: 100; background: var(--color-ink); color: #fff; padding: 0.6rem 1rem; border-radius: 0.6rem; }
+  .skip-link { position: absolute; left: 1rem; top: -4rem; z-index: 100; background: var(--color-ink); color: #fff; padding: 0.6rem 1rem; border-radius: 0.25rem; }
   .skip-link:focus { top: 1rem; }
 }
 
@@ -110,10 +155,10 @@
 .prose-lesson a { color: var(--color-ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--color-accent); text-underline-offset: 3px; }
 .prose-lesson blockquote { margin: 1.5rem 0; border-left: 4px solid var(--color-accent); padding: 0.25rem 0 0.25rem 1.1rem; color: var(--color-muted); }
 .prose-lesson hr { border: 0; border-top: 1px solid var(--color-line); margin: 2.5rem 0; }
-.prose-lesson code { font-family: var(--font-mono); font-size: 0.88em; background: var(--color-sand); padding: 0.1rem 0.35rem; border-radius: 0.35rem; overflow-wrap: anywhere; }
-.prose-lesson pre { max-width: 100%; overflow-x: auto; padding: 1rem 1.1rem; border-radius: 0.8rem; background: #0b1a30; color: #e6edf6; font-size: 0.95rem; line-height: 1.6; }
+.prose-lesson code { font-family: var(--font-mono); font-size: 0.88em; background: var(--color-surface-mid); padding: 0.1rem 0.35rem; border-radius: 0.125rem; overflow-wrap: anywhere; }
+.prose-lesson pre { max-width: 100%; overflow-x: auto; padding: 1rem 1.1rem; border-radius: 0.375rem; background: #131a33; color: #f0f1f3; font-size: 0.95rem; line-height: 1.6; }
 .prose-lesson pre code { background: none; padding: 0; color: inherit; overflow-wrap: normal; white-space: pre; }
-.prose-lesson img { display: block; max-width: 100%; height: auto; margin: 1.5rem auto; border-radius: 0.8rem; border: 1px solid var(--color-line); }
+.prose-lesson img { display: block; max-width: 100%; height: auto; margin: 1.5rem auto; border-radius: 0.375rem; border: 1px solid var(--color-line); }
 .prose-lesson table { display: block; width: 100%; overflow-x: auto; border-collapse: collapse; margin: 1.5rem 0; font-size: 1rem; }
 .prose-lesson th, .prose-lesson td { border: 1px solid var(--color-line); padding: 0.5rem 0.75rem; text-align: left; vertical-align: top; }
 .prose-lesson th { background: var(--color-sand); color: var(--color-ink); }

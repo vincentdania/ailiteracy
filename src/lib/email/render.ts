@@ -13,7 +13,7 @@ function safeHref(url: string) {
 
 function inlineHtml(text: string) {
   return escapeHtml(text)
-    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_m, label: string, url: string) => `<a href="${escapeHtml(safeHref(url.replace(/&amp;/g, "&")))}" style="color:#10294f;font-weight:600">${label}</a>`)
+    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_m, label: string, url: string) => `<a href="${escapeHtml(safeHref(url.replace(/&amp;/g, "&")))}" style="color:#0b132b;font-weight:600">${label}</a>`)
     .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
 }
 
@@ -21,7 +21,7 @@ function inlineHtml(text: string) {
 function paragraphHtml(paragraph: string) {
   const button = /^\[([^\]]+)\]\(([^)\s]+)\)$/.exec(paragraph.trim());
   if (button?.[1] && button[2]) {
-    return `<p style="margin:24px 0"><a href="${escapeHtml(safeHref(button[2]))}" style="display:inline-block;background:#10294f;color:#ffffff;text-decoration:none;font-weight:600;padding:12px 22px;border-radius:10px">${escapeHtml(button[1])}</a></p>`;
+    return `<p style="margin:24px 0"><a href="${escapeHtml(safeHref(button[2]))}" style="display:inline-block;background:#0b132b;color:#ffffff;text-decoration:none;font-weight:600;padding:12px 22px;border-radius:4px">${escapeHtml(button[1])}</a></p>`;
   }
   return `<p style="margin:0 0 16px">${inlineHtml(paragraph).replace(/\n/g, "<br>")}</p>`;
 }
@@ -32,7 +32,7 @@ function paragraphHtml(paragraph: string) {
  */
 export function renderEmail(body: string) {
   const paragraphs = body.split(/\n{2,}/).map((part) => part.trim()).filter(Boolean);
-  const html = `<!doctype html><html><body style="margin:0;background:#faf7f2;font-family:Arial,Helvetica,sans-serif;color:#10294f">
+  const html = `<!doctype html><html><body style="margin:0;background:#f8f9fb;font-family:Arial,Helvetica,sans-serif;color:#0b132b">
 <div style="max-width:560px;margin:0 auto;padding:32px 20px">
 <p style="margin:0 0 24px;font-weight:700;letter-spacing:.08em;font-size:14px">HYRAX · LEARN</p>
 <div style="background:#ffffff;border:1px solid #e5ded4;border-radius:14px;padding:28px;font-size:16px;line-height:1.6">${paragraphs.map(paragraphHtml).join("\n")}</div>
