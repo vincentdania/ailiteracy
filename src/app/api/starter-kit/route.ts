@@ -1,3 +1,4 @@
+import { siteUrl } from "@/lib/utils";
 import { getFlagshipCourse } from "@/lib/course";
 import { getCurrentUser } from "@/lib/guards";
 import { hasCourseAccess } from "@/lib/learning";
@@ -7,11 +8,11 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 /** The Personal AI Agent Starter Kit, for enrolled students and staff only. */
-export async function GET(request: Request) {
+export async function GET() {
   const user = await getCurrentUser();
-  if (!user) return Response.redirect(new URL("/login?next=/learn", request.url), 303);
+  if (!user) return Response.redirect(siteUrl("/login?next=/learn"), 303);
   const course = await getFlagshipCourse();
-  if (!course || !(await hasCourseAccess(user, course.id))) return Response.redirect(new URL("/checkout", request.url), 303);
+  if (!course || !(await hasCourseAccess(user, course.id))) return Response.redirect(siteUrl("/checkout"), 303);
   const { bytes } = starterKitZip();
   return new Response(new Uint8Array(bytes), {
     headers: {
