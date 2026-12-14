@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, ClipboardCheck, Gauge, MessageSquareText, ScrollText, Settings, Users, Video } from "lucide-react";
+import { Award, ArrowLeft, BookOpen, ClipboardCheck, CreditCard, Gauge, Mail, MessageSquareText, ScrollText, Settings, Tag, Users, Video } from "lucide-react";
 import { LearnLockup } from "@/components/brand/hyrax-logo";
 import { SideNavLink, type NavItem } from "@/components/layout/nav-link";
 import { SignOutButton } from "@/components/layout/sign-out-button";
@@ -10,9 +10,14 @@ import { can, type Permission } from "@/lib/permissions";
 const ITEMS: (NavItem & { permission: Permission })[] = [
   { href: "/admin", label: "Overview", icon: <Gauge />, exact: true, permission: "admin.access" },
   { href: "/admin/users", label: "People", icon: <Users />, permission: "students.view" },
+  { href: "/admin/content", label: "Content", icon: <BookOpen />, permission: "content.manage" },
   { href: "/admin/submissions", label: "Submissions", icon: <ClipboardCheck />, permission: "submissions.review" },
   { href: "/admin/live", label: "Live classes", icon: <Video />, permission: "liveClasses.manage" },
   { href: "/admin/suggestions", label: "Suggestions", icon: <MessageSquareText />, permission: "suggestions.manage" },
+  { href: "/admin/payments", label: "Payments", icon: <CreditCard />, permission: "payments.view" },
+  { href: "/admin/pricing", label: "Pricing", icon: <Tag />, permission: "pricing.manage" },
+  { href: "/admin/certificates", label: "Certificates", icon: <Award />, permission: "certificates.manage" },
+  { href: "/admin/emails", label: "Emails", icon: <Mail />, permission: "settings.manage" },
   { href: "/admin/settings", label: "Settings", icon: <Settings />, permission: "settings.manage" },
   { href: "/admin/audit", label: "Audit log", icon: <ScrollText />, permission: "audit.view" },
 ];
