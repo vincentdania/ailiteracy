@@ -47,9 +47,10 @@ Do this at a quiet time. Expected downtime: about one minute.
    docker compose -p learnhyrax -f docker-compose.yml -f docker-compose.production.yml up -d --build
    ```
 5. **Check:** `/api/health`, home page, sign-up email, Google sign-in, `GET /api/webhooks/paystack` returns 405, and the Paystack live dashboard webhook URL is still `https://learn.hyrax.ng/api/webhooks/paystack`. No live test charge.
-6. Merge `rebuild` into `main` and point the auto-deploy script at the new checkout once stable.
+6. **Delete the old site's records (Vincent's decision, 2026-12-14):** only after step 1's backup is verified and the new site passes step 5, drop the old Academy's database (students, orders, progress). The backup in `/home/vincent/backups/academy-before-rebuild-*` stays as the only copy of historical transactions, so keep it. Run `docker compose -p ailiteracy-next down -v` from the old checkout, and do it only once rollback is no longer needed, because rollback needs the old database.
+7. Merge `rebuild` into `main` and point the auto-deploy script at the new checkout once stable.
 
-The old app's database stays intact, so historical transactions remain available. Current paying students of the old tracks keep access through a legacy host (see below).
+Until step 6, the old app's database stays intact and rollback stays possible. After step 6, historical transactions exist only in the backup.
 
 ## 3. Rollback (minutes, no data restore)
 
@@ -63,9 +64,9 @@ docker compose -p ailiteracy-next -f docker-compose.yml -f docker-compose.server
 
 Payments made on the new platform before a rollback stay in the new database and remain valid when it returns.
 
-## Legacy access for current two-track buyers
+## Current two-track buyers
 
-Add a router for `legacy.learn.hyrax.ng` (DNS A record to the same server) to the old app until the last 3-month access ends, and email those students the new address. The old Compose file needs `APP_HOST=legacy.learn.hyrax.ng` and `NEXTAUTH_URL=https://legacy.learn.hyrax.ng`, plus the Google callback for that host. Paystack callbacks there are no longer needed because the old tracks stop selling.
+Because the old site's records are deleted at cutover (step 6), there is no legacy host. Existing students are not migrated. Before step 6, export from the backup any list Vincent wants, for example the emails of buyers whose 3-month access has not ended, so he can contact them or grant them the new course from the admin.
 
 ## Backups after launch
 
