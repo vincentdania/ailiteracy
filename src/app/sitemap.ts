@@ -1,8 +1,8 @@
 import type { MetadataRoute } from "next";
+import { siteUrl } from "@/lib/utils";
 
-const siteUrl = (process.env.NEXTAUTH_URL ?? "http://localhost:3000").replace(/\/$/, "");
-const publicPaths = ["/", "/tracks/small-business", "/tracks/professionals", "/signup", "/login"];
+const PUBLIC_PATHS = ["/", "/signup", "/login"];
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return publicPaths.map((path) => ({ url: `${siteUrl}${path === "/" ? "" : path}`, changeFrequency: "weekly", priority: path === "/" ? 1 : 0.6 }));
+  return PUBLIC_PATHS.map((path) => ({ url: siteUrl(path === "/" ? "" : path), changeFrequency: "weekly", priority: path === "/" ? 1 : 0.5 }));
 }

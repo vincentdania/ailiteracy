@@ -1,0 +1,24 @@
+# Staging routing behind the server's existing Coolify Traefik.
+# docker compose -p learnhyrax-staging -f docker-compose.yml -f docker-compose.staging.yml up -d --build
+services:
+  app:
+    networks: [default, coolify]
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: coolify
+      traefik.http.middlewares.learnhyrax-staging-https.redirectscheme.scheme: https
+      # Keep staging out of search engines.
+      traefik.http.middlewares.learnhyrax-staging-noindex.headers.customresponseheaders.X-Robots-Tag: "noindex, nofollow"
+      traefik.http.routers.learnhyrax-staging-http.entrypoints: http
+      traefik.http.routers.learnhyrax-staging-http.middlewares: learnhyrax-staging-https
+      traefik.http.routers.learnhyrax-staging-http.rule: Host(`${APP_HOST:?set APP_HOST}`)
+      traefik.http.routers.learnhyrax-staging-https.entrypoints: https
+      traefik.http.routers.learnhyrax-staging-https.rule: Host(`${APP_HOST}`)
+      traefik.http.routers.learnhyrax-staging-https.middlewares: learnhyrax-staging-noindex
+      traefik.http.routers.learnhyrax-staging-https.tls: "true"
+      traefik.http.routers.learnhyrax-staging-https.tls.certresolver: letsencrypt
+      traefik.http.services.learnhyrax-staging.loadbalancer.server.port: "3000"
+
+networks:
+  coolify:
+    external: true

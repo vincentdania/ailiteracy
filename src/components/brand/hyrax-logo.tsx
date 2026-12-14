@@ -20,11 +20,11 @@ export function HyraxMark({ className, title = "HYRAX" }: { className?: string; 
   return <svg viewBox={HYRAX_MARK_VIEWBOX} className={className} role="img" aria-label={title} fill="currentColor"><path d={HYRAX_MARK_PATH} /></svg>;
 }
 
-/** Wordmark plus the Academy name: the lockup used across the learning platform. */
-export function AcademyLockup({ className = "", inverse = false }: { className?: string; inverse?: boolean }) {
-  return <span className={`inline-flex items-center gap-2.5 ${inverse ? "text-white" : "text-[#214889]"} ${className}`}>
-    <HyraxWordmark className="h-[1.15em] w-auto" />
-    <span aria-hidden className={`h-[1.1em] w-px ${inverse ? "bg-white/35" : "bg-[#214889]/30"}`} />
-    <span className={`font-display whitespace-nowrap text-[.82em] font-semibold tracking-[-.01em] ${inverse ? "text-white/90" : "text-[#0b1c30]"}`}>AI Academy</span>
+/** The Learn Hyrax lockup: the official wordmark plus "Learn". */
+export function LearnLockup({ className = "", inverse = false }: { className?: string; inverse?: boolean }) {
+  return <span className={`inline-flex items-center gap-2.5 ${inverse ? "text-white" : "text-ink"} ${className}`}>
+    <HyraxWordmark className="h-[1.1em] w-auto" title="Hyrax" />
+    <span aria-hidden className={`h-[1.05em] w-px ${inverse ? "bg-white/40" : "bg-ink/30"}`} />
+    <span className="font-display text-[.9em] font-semibold tracking-[-.01em] whitespace-nowrap">Learn</span>
   </span>;
 }

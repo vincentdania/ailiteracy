@@ -1,14 +1,33 @@
 "use client";
 
-import { useActionState } from "react";
 import Link from "next/link";
-import { signupAction, type AuthActionState } from "@/app/actions/auth";
-import { Button } from "@/components/ui/button";
+import { useActionState } from "react";
+import { MailCheck } from "lucide-react";
+import { signupAction, type FormState } from "@/app/actions/auth";
 import { RecaptchaWidget } from "@/components/auth/recaptcha-widget";
+import { Alert } from "@/components/ui/alert";
+import { TextField } from "@/components/ui/field";
+import { SubmitButton } from "@/components/ui/submit-button";
 
-const initialState: AuthActionState = { ok: false, message: "" };
+const initial: FormState = { ok: false, message: "" };
 
-export function SignupForm({ referral, recaptchaSiteKey }: { referral?: string; recaptchaSiteKey?: string }) {
-  const [state, action, pending] = useActionState(signupAction, initialState);
-  return <form action={action} className="grid gap-4"><input type="hidden" name="referral" value={referral ?? ""} /><label className="grid gap-2 text-sm font-bold">Full name<input required name="name" autoComplete="name" className="focus-ring h-12 rounded-xl border border-[#cbd5e1] bg-white px-4 font-normal" placeholder="Ada Okafor" /></label><label className="grid gap-2 text-sm font-bold">Email address<input required type="email" name="email" autoComplete="email" className="focus-ring h-12 rounded-xl border border-[#cbd5e1] bg-white px-4 font-normal" placeholder="ada@example.com" /></label><label className="grid gap-2 text-sm font-bold">Password<input required type="password" name="password" minLength={8} autoComplete="new-password" className="focus-ring h-12 rounded-xl border border-[#cbd5e1] bg-white px-4 font-normal" placeholder="At least 8 characters" /></label>{state.message && <div className={`rounded-xl px-4 py-3 text-sm ${state.ok ? "bg-[#f6e7d8] text-[#10294f]" : "bg-red-50 text-red-700"}`}>{state.message}{state.verificationPath && <Link className="ml-2 font-bold underline" href={state.verificationPath}>Verify now</Link>}</div>}<RecaptchaWidget key={state.message} siteKey={recaptchaSiteKey} /><Button size="lg" disabled={pending}>{pending ? "Creating account…" : "Create my account"}</Button><p className="text-center text-sm text-[#4d5768]">Already have an account? <Link className="font-bold text-[#10294f]" href="/login">Sign in</Link></p></form>;
+export function SignupForm({ recaptchaSiteKey }: { recaptchaSiteKey?: string }) {
+  const [state, action] = useActionState(signupAction, initial);
+  if (state.ok) {
+    return <div className="card grid gap-4 p-6" role="status">
+      <MailCheck aria-hidden className="size-8 text-accent" />
+      <h2 className="display text-2xl">Check your email</h2>
+      <p className="text-muted">{state.message}</p>
+      {state.devLink && <Alert tone="info" title="Local testing">Emails are not sent in this mode. <a className="link" href={state.devLink}>Open the confirmation link</a>.</Alert>}
+      <p className="text-sm text-muted">Didn&apos;t get it? Check spam, or <Link className="link" href="/verify-email">send a new link</Link>.</p>
+    </div>;
+  }
+  return <form action={action} className="grid gap-4" noValidate>
+    {state.message && <Alert tone="danger" live>{state.message}</Alert>}
+    <TextField label="Full name" name="name" autoComplete="name" required error={state.fieldErrors?.name} hint="This is the name printed on your certificate." />
+    <TextField label="Email address" name="email" type="email" autoComplete="email" inputMode="email" required error={state.fieldErrors?.email} />
+    <TextField label="Password" name="password" type="password" autoComplete="new-password" minLength={8} required error={state.fieldErrors?.password} hint="At least 8 characters." />
+    <RecaptchaWidget key={state.message} siteKey={recaptchaSiteKey} />
+    <SubmitButton size="lg" pendingText="Creating your account…">Create account</SubmitButton>
+  </form>;
 }

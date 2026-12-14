@@ -1,17 +1,40 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-import { auth } from "@/lib/auth";
+import { CheckCircle2 } from "lucide-react";
+import { resendVerificationAction } from "@/app/actions/auth";
+import { EmailForm } from "@/components/auth/email-form";
+import { buttonClasses } from "@/components/ui/button";
+import { Alert } from "@/components/ui/alert";
+import { consumeToken } from "@/lib/account-tokens";
 import { db } from "@/lib/db";
-import { tokenHash } from "@/lib/security";
-import { Button } from "@/components/ui/button";
-import { ResendVerificationForm } from "@/components/auth/resend-verification-form";
+import { sendTemplatedEmail } from "@/lib/email/send";
+import { siteUrl } from "@/lib/utils";
+import { FLAGSHIP_COURSE_SLUG } from "@/lib/course";
 
+export const metadata: Metadata = { title: "Confirm your email", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
-export default async function VerifyEmailPage({ searchParams }: { searchParams: Promise<{ token?: string }> }) {
-  const { token } = await searchParams;
-  const record = token ? await db.emailVerificationToken.findUnique({ where: { tokenHash: tokenHash(token) } }) : null;
-  const valid = Boolean(record && !record.usedAt && record.expiresAt > new Date());
-  if (valid && record) await db.$transaction([db.user.update({ where: { id: record.userId }, data: { emailVerified: new Date() } }), db.emailVerificationToken.update({ where: { id: record.id }, data: { usedAt: new Date() } })]);
-  const session = valid ? null : await auth();
-  return <div className="rounded-3xl border border-[#dfe5ee] bg-white p-7 text-center card-shadow"><div className="mx-auto grid size-14 place-items-center rounded-full bg-[#f6e7d8] text-2xl">{valid ? "✓" : "!"}</div><h1 className="display mt-5 text-4xl">{valid ? "Email verified" : "Link not valid"}</h1><p className="my-5 text-[#4d5768]">{valid ? "Your account is ready. Sign in to choose your track." : "This verification link is invalid, has expired or has already been used. We can send you a new one."}</p>{valid ? <Button asChild><Link href="/login">Continue to sign in</Link></Button> : <><ResendVerificationForm signedInEmail={session?.user.email} /><p className="mt-5 text-sm text-[#4d5768]">Already verified? <Link className="font-bold text-[#10294f]" href={session?.user.id ? "/dashboard" : "/login"}>{session?.user.id ? "Go to your dashboard" : "Sign in"}</Link></p></>}</div>;
+export default async function VerifyEmailPage({ searchParams }: { searchParams: Promise<{ token?: string; email?: string }> }) {
+  const { token, email } = await searchParams;
+  if (token) {
+    const userId = await consumeToken("verify", token);
+    if (userId) {
+      const user = await db.user.update({ where: { id: userId }, data: { emailVerified: new Date() } });
+      const course = await db.course.findUnique({ where: { slug: FLAGSHIP_COURSE_SLUG }, select: { title: true } });
+      await sendTemplatedEmail({ template: "welcome", to: user.email, userId: user.id, dedupeKey: `welcome:${user.id}`, variables: { name: user.name, courseTitle: course?.title ?? "Personal AI Agents Masterclass", checkoutUrl: siteUrl("/dashboard") } });
+      return <div className="grid gap-4">
+        <CheckCircle2 aria-hidden className="size-10 text-success" />
+        <h1 className="display text-[2.1rem]">Email confirmed</h1>
+        <p className="text-muted">Your account is ready. Sign in to continue to enrolment.</p>
+        <Link href="/login?next=/dashboard" className={buttonClasses({ size: "lg" })}>Sign in</Link>
+      </div>;
+    }
+  }
+  return <>
+    <h1 className="display text-[2.1rem]">{token ? "This link has expired" : "Confirm your email"}</h1>
+    {token && <Alert tone="warning" className="mt-4">Confirmation links work for 1 hour and only once. Enter your email to get a new one.</Alert>}
+    <p className="mt-3 mb-6 text-muted">We&apos;ll send a new confirmation link to your inbox.</p>
+    <EmailForm action={resendVerificationAction} submitLabel="Send a new link" defaultEmail={email} />
+    <p className="mt-6 text-center text-sm text-muted">Already confirmed? <Link className="link" href="/login">Sign in</Link></p>
+  </>;
 }

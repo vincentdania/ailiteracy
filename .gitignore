@@ -1,27 +1,10 @@
-# Python
-__pycache__/
-*.py[cod]
-*.pyo
-*.pyd
-*.so
-.pytest_cache/
-.mypy_cache/
 
-# Virtual environments
-.venv/
-.venv*/
-venv/
-env/
 
 # Environment and secrets
 .env
 .env.production
 login_details_*
 
-# Django
-db.sqlite3
-media/
-staticfiles/
 
 # OS/editor
 .DS_Store
@@ -43,3 +26,6 @@ pnpm-debug.log*
 
 # Local design artifacts
 design/
+
+# Local uploads
+.uploads/
