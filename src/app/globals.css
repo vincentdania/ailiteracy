@@ -163,6 +163,11 @@
 .prose-lesson th, .prose-lesson td { border: 1px solid var(--color-line); padding: 0.5rem 0.75rem; text-align: left; vertical-align: top; }
 .prose-lesson th { background: var(--color-sand); color: var(--color-ink); }
 
+/* The homepage's sticky enrol bar on phones must not cover the end of the footer. */
+@media (max-width: 639px) {
+  body:has(.mobile-enrol-bar) footer { padding-bottom: 5rem; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }

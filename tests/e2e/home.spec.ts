@@ -2,8 +2,8 @@ import { expect, test } from "@playwright/test";
 
 test("the homepage shows the course, live price, anchors and structured data", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1, name: "Build, customise and deploy AI agents that work for you." })).toBeVisible();
-  for (const id of ["why-agents", "builds", "curriculum", "how-it-works", "starter-kit", "pricing", "faq"]) await expect(page.locator(`#${id}`)).toHaveCount(1);
+  await expect(page.getByRole("heading", { level: 1, name: "Build an AI agent that works for you." })).toBeVisible();
+  for (const id of ["builds", "curriculum", "starter-kit", "pricing", "faq"]) await expect(page.locator(`#${id}`)).toHaveCount(1);
   await expect(page.locator("#curriculum li")).toHaveCount(4);
   await expect(page.locator("#pricing").getByText(/^₦[\d,]+$/)).toBeVisible();
   const data = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent()) ?? "[]") as { "@type": string }[];

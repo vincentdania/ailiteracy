@@ -2,9 +2,9 @@ import Link from "next/link";
 import { LearnLockup } from "@/components/brand/hyrax-logo";
 
 const links = [
-  { href: "/#why-agents", label: "Why agents" },
   { href: "/#curriculum", label: "4-week journey" },
   { href: "/#starter-kit", label: "Starter Kit" },
+  { href: "/#pricing", label: "Pricing" },
   { href: "/#faq", label: "FAQ" },
   { href: "/verify", label: "Verify a certificate" },
   { href: "/login", label: "Sign in" },
