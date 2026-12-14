@@ -9,7 +9,7 @@ export function buttonClasses({ variant = "primary", size = "md", className }: {
   return cn(
     "inline-flex items-center justify-center gap-2 rounded-xl font-semibold whitespace-nowrap transition-colors duration-150 disabled:pointer-events-none disabled:opacity-55",
     variant === "primary" && "bg-ink text-white hover:bg-ink-hover",
-    variant === "accent" && "bg-accent text-white hover:bg-accent-ink",
+    variant === "accent" && "bg-accent-ink text-white hover:bg-ink",
     variant === "secondary" && "border border-line-strong bg-surface text-ink hover:border-ink hover:bg-sand",
     variant === "ghost" && "text-ink hover:bg-sand",
     variant === "danger" && "bg-danger text-white hover:bg-[#8f1e18]",

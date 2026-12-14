@@ -41,7 +41,7 @@ const components: Components = {
   pre({ children, node }) {
     const code = node?.children[0];
     const text = code ? textOf(code).replace(/\n$/, "") : "";
-    return <div className="relative"><pre>{children}</pre>{text && <CopyButton text={text} />}</div>;
+    return <div className="relative"><pre tabIndex={0}>{children}</pre>{text && <CopyButton text={text} />}</div>;
   },
   blockquote({ children, node }) {
     const tone = calloutClass(node);

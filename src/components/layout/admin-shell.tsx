@@ -29,7 +29,7 @@ export function AdminShell({ user, children }: { user: CurrentUser; children: Re
     <a href="#main" className="skip-link">Skip to content</a>
     <aside className="border-b border-line bg-surface px-4 py-4 lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:border-r lg:border-b-0 lg:py-6">
       <div className="flex items-center justify-between gap-3 px-2">
-        <Link href="/admin" aria-label="Admin overview" className="text-lg"><LearnLockup /></Link>
+        <Link href="/admin" aria-label="Learn Hyrax admin overview" className="text-lg"><LearnLockup /></Link>
         <Badge tone="accent">{user.role === "ADMIN" ? "Admin" : "Instructor"}</Badge>
       </div>
       <nav aria-label="Admin" className="mt-4 flex gap-1 overflow-x-auto lg:mt-8 lg:grid lg:overflow-visible">
