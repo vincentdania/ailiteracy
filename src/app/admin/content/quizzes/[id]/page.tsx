@@ -24,7 +24,7 @@ function QuestionForm({ quizId, question, index }: { quizId: string; question?: 
     <fieldset className="grid gap-2">
       <legend className="mb-1 text-sm font-semibold">Options (select the correct one; leave unused rows empty)</legend>
       {rows.map((option, row) => <div key={row} className="flex items-center gap-3">
-        <input type="radio" name="correct" value={row} defaultChecked={option?.isCorrect ?? (!question && row === 0)} aria-label={`Option ${row + 1} is correct`} className="size-4 shrink-0 accent-[#10294f]" />
+        <input type="radio" name="correct" value={row} defaultChecked={option?.isCorrect ?? (!question && row === 0)} aria-label={`Option ${row + 1} is correct`} className="size-4 shrink-0 accent-[#0b132b]" />
         {option && <input type="hidden" name={`optionId_${row}`} value={option.id} />}
         <input name={`option_${row}`} defaultValue={option?.text ?? ""} maxLength={300} aria-label={`${name}, option ${row + 1}`} className="h-10 flex-1 rounded-lg border border-line-strong bg-surface px-3 text-sm" />
       </div>)}

@@ -76,7 +76,7 @@ export default async function QuizPage({ params, searchParams }: Props) {
       {quiz.questions.map((question, index) => <fieldset key={question.id} className="card grid gap-3 p-5">
         <legend className="mb-1 font-semibold">{index + 1}. {question.prompt}</legend>
         {question.options.map((option) => <label key={option.id} className={cn("flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border border-line px-3 py-2.5 hover:border-ink has-[:checked]:border-ink has-[:checked]:bg-sand")}>
-          <input type="radio" name={`q_${question.id}`} value={option.id} required className="mt-1 size-4 accent-[#10294f]" />
+          <input type="radio" name={`q_${question.id}`} value={option.id} required className="mt-1 size-4 accent-[#0b132b]" />
           <span>{option.text}</span>
         </label>)}
       </fieldset>)}

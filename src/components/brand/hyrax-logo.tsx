@@ -20,11 +20,13 @@ export function HyraxMark({ className, title = "HYRAX" }: { className?: string; 
   return <svg viewBox={HYRAX_MARK_VIEWBOX} className={className} role="img" aria-label={title} fill="currentColor"><path d={HYRAX_MARK_PATH} /></svg>;
 }
 
-/** The Learn Hyrax lockup: the official wordmark plus "Learn". */
+/** The Learn Hyrax lockup: the official Hyrax mark in a navy tile, the wordmark and "AI Academy". */
 export function LearnLockup({ className = "", inverse = false }: { className?: string; inverse?: boolean }) {
-  return <span className={`inline-flex items-center gap-2.5 ${inverse ? "text-white" : "text-ink"} ${className}`}>
-    <HyraxWordmark className="h-[1.1em] w-auto" title="Hyrax" />
-    <span aria-hidden className={`h-[1.05em] w-px ${inverse ? "bg-white/40" : "bg-ink/30"}`} />
-    <span className="font-display text-[.9em] font-semibold tracking-[-.01em] whitespace-nowrap">Learn</span>
+  return <span className={`inline-flex items-center gap-3 ${inverse ? "text-white" : "text-primary"} ${className}`}>
+    <span aria-hidden className={`grid size-9 shrink-0 place-items-center rounded-sm ${inverse ? "bg-white text-primary" : "bg-primary text-white"}`}><HyraxMark className="size-5" title="" /></span>
+    <span className="flex flex-col leading-none">
+      <HyraxWordmark className="h-[0.95em] w-auto self-start" title="Hyrax" />
+      <span className={`mt-1 font-mono text-[0.75rem] leading-none whitespace-nowrap ${inverse ? "text-white/75" : "text-on-surface-variant"}`}>AI Academy</span>
+    </span>
   </span>;
 }

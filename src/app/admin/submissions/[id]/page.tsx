@@ -61,8 +61,8 @@ export default async function ReviewSubmissionPage({ params }: { params: Promise
           <input type="hidden" name="submissionId" value={submission.id} />
           <fieldset className="grid gap-2">
             <legend className="mb-1 text-sm font-semibold">Decision</legend>
-            <label className="flex items-center gap-2"><input type="radio" name="decision" value="APPROVED" required defaultChecked={submission.status === "APPROVED"} className="size-4 accent-[#10294f]" />Approve</label>
-            <label className="flex items-center gap-2"><input type="radio" name="decision" value="CHANGES_REQUESTED" defaultChecked={submission.status === "CHANGES_REQUESTED"} className="size-4 accent-[#10294f]" />Request changes</label>
+            <label className="flex items-center gap-2"><input type="radio" name="decision" value="APPROVED" required defaultChecked={submission.status === "APPROVED"} className="size-4 accent-[#0b132b]" />Approve</label>
+            <label className="flex items-center gap-2"><input type="radio" name="decision" value="CHANGES_REQUESTED" defaultChecked={submission.status === "CHANGES_REQUESTED"} className="size-4 accent-[#0b132b]" />Request changes</label>
           </fieldset>
           <label className="grid gap-1 text-sm font-semibold">Feedback to the student
             <textarea name="feedback" rows={7} maxLength={5000} defaultValue={submission.feedback ?? ""} className="rounded-xl border border-line-strong bg-surface px-3 py-2 font-normal" placeholder="What works well, and what to change. Required when requesting changes." />

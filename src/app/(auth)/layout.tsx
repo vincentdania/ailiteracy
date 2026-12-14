@@ -12,7 +12,7 @@ const points = [
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return <div className="grid min-h-screen lg:grid-cols-[1fr_minmax(0,0.9fr)]">
     <main className="flex flex-col px-5 py-8 sm:px-10">
-      <Link href="/" aria-label="Learn Hyrax home" className="text-xl"><LearnLockup /></Link>
+      <Link href="/" aria-label="Hyrax AI Academy home" className="text-xl"><LearnLockup /></Link>
       <div className="flex flex-1 items-center justify-center py-10"><div className="w-full max-w-[26rem] animate-fade-up">{children}</div></div>
     </main>
     <aside className="hidden border-l border-line bg-sand p-12 lg:flex lg:items-center">
