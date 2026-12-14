@@ -1,0 +1,33 @@
+# Production routing for learn.hyrax.ng. Used only at cutover (docs/rebuild/DEPLOYMENT.md),
+# in the same step that removes the old Academy's router, so only one app answers for the host.
+# docker compose -p learnhyrax -f docker-compose.yml -f docker-compose.production.yml up -d --build
+services:
+  app:
+    networks: [default, coolify]
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: coolify
+      traefik.http.middlewares.learnhyrax-https.redirectscheme.scheme: https
+      traefik.http.middlewares.learnhyrax-old-domain.redirectregex.regex: ^https?://(?:www\.)?${OLD_HOST:-ailiteracy.ng}/(.*)
+      traefik.http.middlewares.learnhyrax-old-domain.redirectregex.replacement: https://${APP_HOST:?set APP_HOST}/$${1}
+      traefik.http.middlewares.learnhyrax-old-domain.redirectregex.permanent: "true"
+      traefik.http.routers.learnhyrax-http.entrypoints: http
+      traefik.http.routers.learnhyrax-http.middlewares: learnhyrax-https
+      traefik.http.routers.learnhyrax-http.rule: Host(`${APP_HOST}`)
+      traefik.http.routers.learnhyrax-https.entrypoints: https
+      traefik.http.routers.learnhyrax-https.rule: Host(`${APP_HOST}`)
+      traefik.http.routers.learnhyrax-https.tls: "true"
+      traefik.http.routers.learnhyrax-https.tls.certresolver: letsencrypt
+      traefik.http.routers.learnhyrax-old-http.entrypoints: http
+      traefik.http.routers.learnhyrax-old-http.middlewares: learnhyrax-old-domain
+      traefik.http.routers.learnhyrax-old-http.rule: Host(`${OLD_HOST:-ailiteracy.ng}`) || Host(`www.${OLD_HOST:-ailiteracy.ng}`)
+      traefik.http.routers.learnhyrax-old-https.entrypoints: https
+      traefik.http.routers.learnhyrax-old-https.middlewares: learnhyrax-old-domain
+      traefik.http.routers.learnhyrax-old-https.rule: Host(`${OLD_HOST:-ailiteracy.ng}`) || Host(`www.${OLD_HOST:-ailiteracy.ng}`)
+      traefik.http.routers.learnhyrax-old-https.tls: "true"
+      traefik.http.routers.learnhyrax-old-https.tls.certresolver: letsencrypt
+      traefik.http.services.learnhyrax.loadbalancer.server.port: "3000"
+
+networks:
+  coolify:
+    external: true

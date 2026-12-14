@@ -1,26 +1,33 @@
-import { redirect } from "next/navigation";
-import { broadcastPushAction } from "@/app/actions/admin";
-import { Button } from "@/components/ui/button";
-import { accessStatus, formatAccessDate } from "@/lib/access";
-import { auth } from "@/lib/auth";
+import Link from "next/link";
+import { PageHeader } from "@/components/ui/page-header";
+import { Stat } from "@/components/ui/stat";
 import { db } from "@/lib/db";
-import { TRACKS } from "@/lib/tracks";
+import { requirePermission } from "@/lib/guards";
+import { formatDateTimeWat } from "@/lib/time";
 
-export const dynamic = "force-dynamic";
-export default async function AdminPage() {
-  const session = await auth();
-  if (!session?.user.id || session.user.role !== "ADMIN") redirect("/dashboard");
-  const currentAdmin = await db.user.findUnique({ where: { id: session.user.id }, select: { role: true } });
-  if (currentAdmin?.role !== "ADMIN") redirect("/dashboard");
-  const [courses, enrollments, transactions] = await Promise.all([
-    db.course.findMany({ where: { slug: { in: TRACKS.map((track) => track.slug) } }, select: { slug: true, title: true, priceNgn: true, paystackProductCode: true, _count: { select: { modules: true } } } }),
-    db.enrollment.findMany({ where: { course: { slug: { in: TRACKS.map((track) => track.slug) } } }, include: { user: { select: { name: true, email: true } }, course: { select: { title: true } } }, orderBy: { purchasedAt: "desc" }, take: 100 }),
-    db.transaction.findMany({ where: { status: "SUCCESS", currency: "NGN", course: { slug: { in: TRACKS.map((track) => track.slug) } } }, select: { amount: true } }),
+export default async function AdminOverviewPage() {
+  await requirePermission("admin.access");
+  const [students, verified, staff, suspended, recentUsers] = await Promise.all([
+    db.user.count({ where: { role: "STUDENT" } }),
+    db.user.count({ where: { role: "STUDENT", emailVerified: { not: null } } }),
+    db.user.count({ where: { role: { in: ["ADMIN", "INSTRUCTOR"] } } }),
+    db.user.count({ where: { suspendedAt: { not: null } } }),
+    db.user.findMany({ orderBy: { createdAt: "desc" }, take: 8, select: { id: true, name: true, email: true, createdAt: true } }),
   ]);
-  const revenue = transactions.reduce((sum, item) => sum + Number(item.amount), 0);
-  return <div className="mx-auto max-w-6xl"><p className="eyebrow">Admin</p><h1 className="display mt-3 text-5xl text-[#10294f]">Track overview</h1><div className="mt-8 grid gap-4 sm:grid-cols-3"><div className="surface p-6"><p>Paid enrollments</p><strong className="mt-2 block text-3xl">{enrollments.length}</strong></div><div className="surface p-6"><p>Active access</p><strong className="mt-2 block text-3xl">{enrollments.filter((item) => accessStatus(item).active).length}</strong></div><div className="surface p-6"><p>NGN revenue</p><strong className="mt-2 block text-3xl">₦{revenue.toLocaleString()}</strong></div></div>
-    <section className="mt-6 grid gap-4 lg:grid-cols-2">{courses.map((course) => <article key={course.slug} className="surface p-6"><h2 className="font-display text-xl font-bold">{course.title}</h2><p className="mt-3 text-sm text-[#4d5768]">₦{Number(course.priceNgn).toLocaleString()} · {course._count.modules} modules · Paystack product {course.paystackProductCode ?? "not configured"}</p></article>)}</section>
-    <section className="surface mt-6 p-6"><h2 className="font-display text-xl font-bold">Push broadcast</h2><form action={broadcastPushAction} className="mt-4 grid gap-3"><input className="rounded-xl border p-3" name="title" defaultValue="Your next lesson is ready" aria-label="Title" /><textarea className="min-h-24 rounded-xl border p-3" name="body" defaultValue="Open your dashboard to continue your track." aria-label="Message" /><Button>Send to subscribers</Button></form></section>
-    <section className="surface mt-6 overflow-hidden"><h2 className="border-b p-6 font-display text-xl font-bold">Learners</h2><ul className="divide-y">{enrollments.map((item) => <li className="flex flex-wrap justify-between gap-2 p-5 text-sm" key={item.id}><div><strong>{item.user.name ?? item.user.email}</strong><p className="text-[#4d5768]">{item.user.email} · {item.course.title}</p></div><p>{accessStatus(item).active ? "Active" : "Expired"} · purchased {formatAccessDate(item.purchasedAt)} · ends {item.expiresAt ? formatAccessDate(item.expiresAt) : "unknown"}</p></li>)}</ul></section>
+  return <div className="grid gap-8">
+    <PageHeader eyebrow="Admin" title="Overview" />
+    <section aria-label="Key numbers" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <Stat label="Registered students" value={students.toLocaleString("en-NG")} />
+      <Stat label="Confirmed email" value={verified.toLocaleString("en-NG")} />
+      <Stat label="Staff accounts" value={staff.toLocaleString("en-NG")} />
+      <Stat label="Suspended accounts" value={suspended.toLocaleString("en-NG")} />
+    </section>
+    <section className="card overflow-hidden">
+      <div className="flex items-center justify-between border-b border-line px-5 py-4"><h2 className="font-semibold">Newest accounts</h2><Link className="link text-sm" href="/admin/users">All people</Link></div>
+      <ul className="divide-y divide-line">
+        {recentUsers.length === 0 && <li className="px-5 py-4 text-sm text-muted">No accounts yet.</li>}
+        {recentUsers.map((user) => <li key={user.id}><Link href={`/admin/users/${user.id}`} className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 hover:bg-sand"><span><span className="font-semibold">{user.name}</span> <span className="text-sm text-muted">{user.email}</span></span><span className="text-xs text-subtle">{formatDateTimeWat(user.createdAt)}</span></Link></li>)}
+      </ul>
+    </section>
   </div>;
 }

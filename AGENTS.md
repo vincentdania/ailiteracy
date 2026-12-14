@@ -1,6 +1,6 @@
-# Hyrax AI Academy design rules
+# Learn Hyrax design rules
 
-These rules apply to the Next.js Academy in `src/`.
+These rules apply to the Next.js app in `src/`. Design tokens live in `src/app/globals.css` (`@theme`) and primitives in `src/components/ui/`; use them instead of raw hex values.
 
 ## Typography
 
@@ -12,9 +12,15 @@ These rules apply to the Next.js Academy in `src/`.
 
 - Page background: `#FAF7F2`; primary text and buttons: navy `#10294F`; warm accent: amber `#C8742B`, only for highlights and secondary emphasis. Preserve the official Hyrax wordmark paths.
 - No gradients, glass or blur treatments, glowing effects, stock robot/brain/circuit imagery, emoji bullets, or sparkle icons. Vary section layouts instead of repeating rows of three identical cards.
-- The generated Academy photos and assistant concept screens in `public/images/academy/` are visual examples, not actual learners or live product captures. Do not add AI warning captions to these images. Replace them with approved real photos and permission-safe product captures when available. Never claim these images show actual Academy learners, product screens, student results, or testimonials.
+- Never present generated or stock images as real students, results or product screens. Never add testimonials, student numbers or reviews that Hyrax has not supplied.
 - Apply this design to new public, auth, dashboard, and certificate UI. Follow existing accessibility patterns, including focus states, readable contrast, and mobile layouts.
 
 ## Next.js
 
 Read the relevant guide in `node_modules/next/dist/docs/` before changing Next.js APIs when that directory is available in the installed version. This repository currently uses Next.js 15; do not assume another Next.js version has the same API.
+
+## Product rules
+
+- One flagship course: Personal AI Agents Masterclass. No video lesson placeholders; live class recordings are shown separately from lessons.
+- Show all times in West Africa Time with `src/lib/time.ts` and all money with `formatNaira` from `src/lib/money.ts` (amounts are stored in kobo).
+- Every page and server action checks the user on the server (`src/lib/guards.ts`). Never rely on hidden buttons or middleware alone.

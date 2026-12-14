@@ -1,37 +1,22 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { Currency, PaymentProvider, TransactionStatus } from "@prisma/client";
-import { auth } from "@/lib/auth";
-import { db } from "@/lib/db";
-import { initializePaystack } from "@/lib/payments/paystack";
-import { isTrackSlug } from "@/lib/tracks";
+import { getFlagshipCourse } from "@/lib/course";
+import { requireUser } from "@/lib/guards";
+import { startCheckout } from "@/lib/payments/orders";
+import { normaliseCode } from "@/lib/pricing";
+import { enforceRateLimit } from "@/lib/redis";
 
-export async function createCheckoutAction(formData: FormData) {
-  const session = await auth();
-  if (!session?.user.id || !session.user.email) redirect("/login?next=/checkout");
-  const courseSlug = String(formData.get("course") ?? "");
-  if (!isTrackSlug(courseSlug)) redirect("/checkout");
-  const course = await db.course.findUnique({ where: { slug: courseSlug } });
-  if (!course?.isPublished || !course.paystackProductCode) redirect(`/checkout?course=${courseSlug}&payment=unavailable`);
-  if (process.env.INTEGRATION_MODE === "mock" || !process.env.PAYSTACK_SECRET_KEY) redirect(`/checkout?course=${courseSlug}&payment=unavailable`);
-  const amount = Number(course.priceNgn);
-  let authorizationUrl: string;
-  try {
-    const result = await initializePaystack({ email: session.user.email, amount, userId: session.user.id, courseId: course.id, productCode: course.paystackProductCode });
-    authorizationUrl = result.authorization_url;
-    await db.transaction.create({ data: {
-      userId: session.user.id,
-      courseId: course.id,
-      provider: PaymentProvider.PAYSTACK,
-      referenceId: result.reference,
-      amount,
-      currency: Currency.NGN,
-      status: TransactionStatus.PENDING,
-    } });
-  } catch (error) {
-    console.error(error instanceof Error ? error.message : error);
-    redirect(`/checkout?course=${courseSlug}&payment=unavailable`);
-  }
-  redirect(authorizationUrl);
+export async function startCheckoutAction(formData: FormData) {
+  const user = await requireUser("/checkout");
+  const code = normaliseCode(String(formData.get("code") ?? "")).slice(0, 40);
+  const back = (message: string) => redirect(`/checkout?${new URLSearchParams({ ...(code ? { code } : {}), error: message })}`);
+  const limit = await enforceRateLimit(`checkout:${user.id}`, 10, 10 * 60);
+  if (!limit.allowed) back("Too many payment attempts. Please wait a few minutes and try again.");
+  const course = await getFlagshipCourse();
+  if (!course) back("The course is not open for enrolment yet.");
+  const result = await startCheckout(user, course!.id, code || null);
+  if (result.kind === "enrolled") redirect("/dashboard");
+  if (result.kind === "error") back(result.message);
+  if (result.kind === "redirect") redirect(result.url);
 }

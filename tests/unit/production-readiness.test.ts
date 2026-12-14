@@ -1,41 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { productionReadinessIssues, productionReadinessWarnings } from "@/lib/production-readiness";
+import { productionReadinessIssues } from "@/lib/production-readiness";
 
-const ready = {
+const good = {
   INTEGRATION_MODE: "live",
-  AUTH_SECRET: "a-production-auth-secret-with-32-characters",
-  ADMIN_TRIGGER_SECRET: "a-separate-production-admin-secret",
-  NEXTAUTH_URL: "https://ailiteracy.ng",
-  RESEND_API_KEY: "re_live_configured",
-  EMAIL_FROM: "Hyrax AI Academy <noreply@updates.hyrax.ng>",
-  ALLOW_MOCK_CHECKOUT: "false",
-  SHOW_DEMO_CREDENTIALS: "false",
-  ADMIN_PREVIEW_ENABLED: "false",
-  PAYSTACK_SECRET_KEY: "sk_live_configured",
+  AUTH_SECRET: "a".repeat(40),
+  NEXTAUTH_URL: "https://learn.hyrax.ng",
+  RESEND_API_KEY: "re_x",
+  EMAIL_FROM: "Learn Hyrax <noreply@updates.hyrax.ng>",
+  PAYSTACK_SECRET_KEY: "sk_live_x",
+  UPLOAD_DIR: "/data/uploads",
 };
 
 describe("production readiness", () => {
-  it("accepts the configured two-track payment setup", () => {
-    expect(productionReadinessIssues(ready)).toEqual([]);
+  it("passes a complete configuration", () => {
+    expect(productionReadinessIssues(good)).toEqual([]);
   });
-
-  it("requires Paystack", () => {
-    expect(productionReadinessIssues({ ...ready, PAYSTACK_SECRET_KEY: "" })).toContain("PAYMENT_PROVIDER");
-  });
-
-  it("rejects mock and placeholder production settings", () => {
-    const issues = productionReadinessIssues({
-      ...ready,
-      INTEGRATION_MODE: "mock",
-      AUTH_SECRET: "local-development-auth-secret-change-in-production",
-      ALLOW_MOCK_CHECKOUT: "true",
-      SHOW_DEMO_CREDENTIALS: "true",
-    });
-    expect(issues).toEqual(expect.arrayContaining(["INTEGRATION_MODE", "AUTH_SECRET", "ALLOW_MOCK_CHECKOUT", "SHOW_DEMO_CREDENTIALS"]));
-  });
-
-  it("reports disabled or incomplete optional protection", () => {
-    expect(productionReadinessWarnings(ready)).toContain("RECAPTCHA_DISABLED");
-    expect(productionReadinessWarnings({ ...ready, RECAPTCHA_SITE_KEY: "site" })).toContain("RECAPTCHA_KEY_PAIR");
+  it("flags mock mode, weak secrets, http and missing services", () => {
+    expect(productionReadinessIssues({ ...good, INTEGRATION_MODE: "mock", AUTH_SECRET: "replace-with-something-long-enough-xx", NEXTAUTH_URL: "http://learn.hyrax.ng", PAYSTACK_SECRET_KEY: "" }))
+      .toEqual(["INTEGRATION_MODE", "AUTH_SECRET", "NEXTAUTH_URL", "PAYSTACK_SECRET_KEY"]);
   });
 });
