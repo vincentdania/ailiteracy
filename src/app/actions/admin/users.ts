@@ -52,3 +52,23 @@ export async function reinstateUserAction(_previous: AdminActionState, formData:
   revalidatePath(`/admin/users/${userId}`);
   return { ok: true, message: "Account reinstated. They can sign in again." };
 }
+
+const retakeSchema = z.object({ userId: z.string().min(1), quizId: z.string().min(1), extraAttempts: z.coerce.number().int().min(1, "Give at least 1 attempt.").max(5, "Give at most 5 at a time.") });
+
+/** Gives a student extra attempts on a quiz. Grants add up: each one raises the total. */
+export async function grantQuizRetakeAction(_previous: AdminActionState, formData: FormData): Promise<AdminActionState> {
+  const actor = await assertPermission("students.manage");
+  const parsed = retakeSchema.safeParse({ userId: formData.get("userId"), quizId: formData.get("quizId"), extraAttempts: formData.get("extraAttempts") });
+  if (!parsed.success) return { ok: false, message: parsed.error.issues[0]?.message ?? "Check the form." };
+  const { userId, quizId, extraAttempts } = parsed.data;
+  const [target, quiz] = await Promise.all([db.user.findUnique({ where: { id: userId } }), db.quiz.findUnique({ where: { id: quizId } })]);
+  if (!target || !quiz) return { ok: false, message: "That student or quiz no longer exists." };
+  const grant = await db.quizRetakeGrant.upsert({
+    where: { quizId_userId: { quizId, userId } },
+    create: { quizId, userId, extraAttempts, grantedById: actor.id },
+    update: { extraAttempts: { increment: extraAttempts }, grantedById: actor.id },
+  });
+  await audit({ actorId: actor.id, action: "quiz.retake_granted", targetType: "User", targetId: userId, details: { quizId, quiz: quiz.title, added: extraAttempts, totalExtra: grant.extraAttempts } });
+  revalidatePath(`/admin/users/${userId}`);
+  return { ok: true, message: `Added ${extraAttempts} attempt${extraAttempts === 1 ? "" : "s"} on ${quiz.title}.` };
+}

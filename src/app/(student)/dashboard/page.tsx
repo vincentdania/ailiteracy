@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, BookOpen, CheckCircle2, MessagesSquare } from "lucide-react";
+import { Archive, ArrowRight, Award, BookOpen, CheckCircle2, MessagesSquare } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ProgressBar } from "@/components/ui/progress-bar";
+import { certificateRequirements } from "@/lib/certificates";
 import { getFlagshipCourse } from "@/lib/course";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/guards";
@@ -58,7 +59,12 @@ export default async function DashboardPage() {
     </div>;
   }
 
-  const completed = await getCompletedLessonIds(user.id, course.id);
+  const [completed, requirements, certificate] = await Promise.all([
+    getCompletedLessonIds(user.id, course.id),
+    certificateRequirements(user.id, course.id),
+    db.certificate.findUnique({ where: { userId_courseId: { userId: user.id, courseId: course.id } }, select: { publicId: true, revokedAt: true } }),
+  ]);
+  const requirementsDone = requirements.items.filter((item) => item.done).length;
   const progress = progressSummary(outline, completed);
   const next = resumeLesson(outline, completed, enrollment.lastLessonId);
   const finished = progress.total > 0 && progress.done === progress.total;
@@ -94,6 +100,22 @@ export default async function DashboardPage() {
         })}
       </ol>
     </section>
+
+    <div className="grid gap-4 sm:grid-cols-2">
+      <section className="card grid content-start gap-3 p-6" aria-labelledby="certificate">
+        <div className="flex items-center gap-3"><Award aria-hidden className="size-6 text-accent" /><h2 id="certificate" className="font-semibold">Certificate</h2></div>
+        {certificate && !certificate.revokedAt
+          ? <><p className="text-sm text-body">Your certificate is ready. Its ID is <span className="font-mono">{certificate.publicId}</span>.</p><Link href="/certificate" className={buttonClasses({ variant: "secondary", className: "w-fit" })}>View and download</Link></>
+          : <><p className="text-sm text-muted">{requirementsDone} of {requirements.items.length} requirements met. Finish lessons, pass the weekly quizzes, submit the assignments and get your final project approved.</p>
+            <ProgressBar value={requirements.items.length ? Math.round((requirementsDone / requirements.items.length) * 100) : 0} label={`${requirementsDone} of ${requirements.items.length} certificate requirements met`} />
+            <Link href="/certificate" className="link w-fit text-sm">See what&apos;s left</Link></>}
+      </section>
+      <section className="card grid content-start gap-3 p-6" aria-labelledby="starter-kit">
+        <div className="flex items-center gap-3"><Archive aria-hidden className="size-6 text-accent" /><h2 id="starter-kit" className="font-semibold">Personal AI Agent Starter Kit</h2></div>
+        <p className="text-sm text-muted">Tested SKILL.md templates, deployment guides and eight starter skills, ready to copy into Hermes.</p>
+        <a href="/api/starter-kit" download className={buttonClasses({ variant: "secondary", className: "w-fit" })}>Download the kit (ZIP)</a>
+      </section>
+    </div>
 
     {telegramUrl && <section className="card flex flex-wrap items-center justify-between gap-4 p-6" aria-labelledby="community">
       <div className="flex max-w-xl gap-4"><MessagesSquare aria-hidden className="mt-1 size-6 shrink-0 text-accent" /><div><h2 id="community" className="font-semibold">Student community on Telegram</h2><p className="text-sm text-muted">{settings["community.message"]}</p></div></div>

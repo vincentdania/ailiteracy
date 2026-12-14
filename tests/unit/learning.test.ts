@@ -6,8 +6,8 @@ const { discountAmount, normaliseCode } = await import("@/lib/pricing");
 
 const lesson = (id: string, isRequired = true) => ({ id, slug: id, title: id, summary: "", estimatedMinutes: 10, isRequired });
 const outline = [
-  { id: "w1", title: "Week 1", summary: "", outcome: "", weekNumber: 1, lessons: [lesson("a"), lesson("b")] },
-  { id: "w2", title: "Week 2", summary: "", outcome: "", weekNumber: 2, lessons: [lesson("c"), lesson("extra", false)] },
+  { id: "w1", title: "Week 1", summary: "", outcome: "", weekNumber: 1, lessons: [lesson("a"), lesson("b")], quizzes: [], assignments: [] },
+  { id: "w2", title: "Week 2", summary: "", outcome: "", weekNumber: 2, lessons: [lesson("c"), lesson("extra", false)], quizzes: [], assignments: [] },
 ];
 
 describe("resume", () => {

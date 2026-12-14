@@ -11,4 +11,4 @@ export default auth((request) => {
   return NextResponse.redirect(new URL(`/login?next=${encodeURIComponent(pathname + search)}`, request.url));
 });
 
-export const config = { matcher: ["/dashboard/:path*", "/learn/:path*", "/account/:path*", "/checkout/:path*", "/admin/:path*"], runtime: "nodejs" };
+export const config = { matcher: ["/dashboard/:path*", "/learn/:path*", "/account/:path*", "/checkout/:path*", "/admin/:path*", "/certificate/:path*"], runtime: "nodejs" };

@@ -10,7 +10,7 @@ import { SubmitButton } from "@/components/ui/submit-button";
 import { db } from "@/lib/db";
 import { getFlagshipCourse } from "@/lib/course";
 import { requireUser } from "@/lib/guards";
-import { flattenLessons, getCompletedLessonIds, getCourseOutline, hasCourseAccess } from "@/lib/learning";
+import { flattenLessons, getActivityStatus, getCompletedLessonIds, getCourseOutline, hasCourseAccess } from "@/lib/learning";
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -36,9 +36,10 @@ export default async function LessonPage({ params }: Params) {
     db.enrollment.updateMany({ where: { userId: user.id, courseId: course.id }, data: { lastLessonId: lesson.id } }),
   ]);
 
-  const [outline, completed, resources] = await Promise.all([
+  const [outline, completed, status, resources] = await Promise.all([
     getCourseOutline(course.id),
     getCompletedLessonIds(user.id, course.id),
+    getActivityStatus(user.id, course.id),
     db.resource.findMany({ where: { lessonId: lesson.id, isPublished: true }, orderBy: { position: "asc" } }),
   ]);
   const lessons = flattenLessons(outline);
@@ -46,6 +47,8 @@ export default async function LessonPage({ params }: Params) {
   const previous = index > 0 ? lessons[index - 1] : null;
   const next = index >= 0 ? lessons[index + 1] ?? null : null;
   const done = completed.has(lesson.id);
+  const currentModule = outline.find((module) => module.lessons.some((item) => item.id === lesson.id));
+  const endOfWeek = currentModule && currentModule.lessons.at(-1)?.id === lesson.id ? [...currentModule.quizzes.map((quiz) => ({ href: `/learn/quizzes/${quiz.slug}`, title: quiz.title })), ...currentModule.assignments.map((assignment) => ({ href: `/learn/assignments/${assignment.slug}`, title: assignment.title }))] : [];
 
   return <div className="mx-auto grid max-w-6xl gap-10 xl:grid-cols-[minmax(0,1fr)_300px]">
     <article className="min-w-0">
@@ -60,7 +63,7 @@ export default async function LessonPage({ params }: Params) {
       </header>
       <details className="mb-8 rounded-xl border border-line bg-surface xl:hidden">
         <summary className="flex min-h-12 cursor-pointer items-center gap-2 px-4 font-semibold"><ListTree aria-hidden className="size-5" />Course contents</summary>
-        <div className="border-t border-line p-4"><CourseOutline outline={outline} completed={completed} currentLessonId={lesson.id} compact /></div>
+        <div className="border-t border-line p-4"><CourseOutline outline={outline} completed={completed} currentLessonId={lesson.id} status={status} compact /></div>
       </details>
       <LessonContent markdown={lesson.body} />
       {resources.length > 0 && <section className="mt-10 grid gap-3" aria-labelledby="resources">
@@ -74,12 +77,16 @@ export default async function LessonPage({ params }: Params) {
           {done ? <><p className="flex items-center gap-2 font-semibold text-success"><CheckCircle2 aria-hidden className="size-5" />You completed this lesson</p><SubmitButton variant="ghost" size="sm" pendingText="Saving…">Mark as not complete</SubmitButton></>
             : <SubmitButton size="lg" pendingText="Saving…">Mark lesson complete</SubmitButton>}
         </form>
+        {endOfWeek.length > 0 && <section className="rounded-xl border border-[#ecd2b8] bg-accent-soft/60 p-5" aria-labelledby="finish-week">
+          <h2 id="finish-week" className="font-semibold">Finish {currentModule?.weekNumber ? `week ${currentModule.weekNumber}` : "this week"}</h2>
+          <ul className="mt-2 grid gap-1">{endOfWeek.map((item) => <li key={item.href}><Link className="link" href={item.href}>{item.title}</Link></li>)}</ul>
+        </section>}
         <nav aria-label="Lesson navigation" className="flex flex-wrap justify-between gap-3">
           {previous ? <Link href={`/learn/${previous.slug}`} className={buttonClasses({ variant: "secondary" })}><ArrowLeft aria-hidden className="size-4" /><span className="max-w-[14rem] truncate">{previous.title}</span></Link> : <span />}
           {next ? <Link href={`/learn/${next.slug}`} className={buttonClasses({ variant: done ? "primary" : "secondary" })}><span className="max-w-[14rem] truncate">Next: {next.title}</span><ArrowRight aria-hidden className="size-4" /></Link> : <Link href="/learn" className={buttonClasses({ variant: "secondary" })}>Back to course</Link>}
         </nav>
       </footer>
     </article>
-    <aside className="hidden xl:block"><div className="sticky top-8 max-h-[calc(100vh-4rem)] overflow-y-auto rounded-card border border-line bg-surface p-4"><CourseOutline outline={outline} completed={completed} currentLessonId={lesson.id} compact /></div></aside>
+    <aside className="hidden xl:block"><div className="sticky top-8 max-h-[calc(100vh-4rem)] overflow-y-auto rounded-card border border-line bg-surface p-4"><CourseOutline outline={outline} completed={completed} currentLessonId={lesson.id} status={status} compact /></div></aside>
   </div>;
 }

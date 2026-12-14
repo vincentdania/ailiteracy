@@ -1,9 +1,12 @@
 /**
- * Creates the flagship course and its four-week structure if they are missing.
- * Safe to run on every deploy: it never overwrites content an admin has edited.
- * Lessons, quizzes and assignments are added by later content seeds.
+ * Creates the flagship course, its four weeks and the lessons, quizzes and
+ * assignments from content/course/ when they are missing.
+ * Safe to run on every deploy: by default it never overwrites content an admin has edited.
+ * SEED_CONTENT=sync overwrites lessons, quizzes and assignments from the files
+ * (quiz questions are replaced only while nobody has attempted the quiz).
  */
 import { PrismaClient } from "@prisma/client";
+import { loadCourseContent } from "./content";
 
 const db = new PrismaClient();
 
@@ -29,6 +32,8 @@ async function main() {
     if (!existing) await db.module.create({ data: { ...week, courseId: course.id, position: index + 1 } });
   }
 
+  await seedContent(course.id);
+
   const bootstrap = process.env.ADMIN_BOOTSTRAP_EMAIL?.trim().toLowerCase();
   if (bootstrap) {
     const user = await db.user.findUnique({ where: { email: bootstrap } });
@@ -41,6 +46,65 @@ async function main() {
     }
   }
   console.info(`Seeded "${course.title}" with ${WEEKS.length} weeks.`);
+}
+
+async function seedContent(courseId: string) {
+  const sync = process.env.SEED_CONTENT === "sync";
+  const { weeks, finalProject } = loadCourseContent();
+  const counts = { lessons: 0, quizzes: 0, assignments: 0, skipped: 0 };
+  for (const week of weeks) {
+    const weekModule = await db.module.findFirst({ where: { courseId, weekNumber: week.weekNumber } });
+    if (!weekModule) throw new Error(`No module for week ${week.weekNumber}`);
+    for (const lesson of week.lessons) {
+      const data = { title: lesson.title, summary: lesson.summary, body: lesson.body, estimatedMinutes: lesson.minutes, isRequired: lesson.required, position: lesson.position, moduleId: weekModule.id };
+      const existing = await db.lesson.findUnique({ where: { courseId_slug: { courseId, slug: lesson.slug } } });
+      if (!existing) { await db.lesson.create({ data: { ...data, courseId, slug: lesson.slug } }); counts.lessons++; }
+      else if (sync) { await db.lesson.update({ where: { id: existing.id }, data }); counts.lessons++; }
+      else counts.skipped++;
+    }
+    if (week.quiz) {
+      const { quiz } = week;
+      const data = { title: quiz.title, description: quiz.description, passPercent: quiz.passPercent, maxAttempts: quiz.maxAttempts, isRequired: quiz.required, moduleId: weekModule.id, position: week.weekNumber };
+      const questions = quiz.questions.map((question, index) => ({
+        prompt: question.prompt, explanation: question.explanation, position: index + 1,
+        options: { create: question.options.map((option, optionIndex) => ({ text: option.text, isCorrect: option.correct, position: optionIndex + 1 })) },
+      }));
+      const existing = await db.quiz.findUnique({ where: { courseId_slug: { courseId, slug: quiz.slug } }, include: { _count: { select: { attempts: true } } } });
+      if (!existing) {
+        await db.quiz.create({ data: { ...data, courseId, slug: quiz.slug, questions: { create: questions } } });
+        counts.quizzes++;
+      } else if (sync) {
+        await db.$transaction(async (tx) => {
+          await tx.quiz.update({ where: { id: existing.id }, data });
+          if (existing._count.attempts === 0) {
+            await tx.quizQuestion.deleteMany({ where: { quizId: existing.id } });
+            for (const question of questions) await tx.quizQuestion.create({ data: { ...question, quizId: existing.id } });
+          } else {
+            console.warn(`Quiz ${quiz.slug} has attempts; kept its questions. Edit them in the admin instead.`);
+          }
+        });
+        counts.quizzes++;
+      } else counts.skipped++;
+    }
+    for (const assignment of week.assignment ? [{ ...week.assignment, moduleId: weekModule.id, position: week.weekNumber }] : []) counts[await upsertAssignment(courseId, assignment, sync) ? "assignments" : "skipped"]++;
+  }
+  if (finalProject) {
+    const lastModule = await db.module.findFirst({ where: { courseId }, orderBy: { position: "desc" } });
+    counts[await upsertAssignment(courseId, { ...finalProject, moduleId: lastModule?.id ?? null, position: 99 }, sync) ? "assignments" : "skipped"]++;
+  }
+  console.info(`Content: ${counts.lessons} lessons, ${counts.quizzes} quizzes and ${counts.assignments} assignments ${sync ? "synced" : "created"}; ${counts.skipped} already present${sync ? "" : " (left unchanged; SEED_CONTENT=sync overwrites them)"}.`);
+}
+
+async function upsertAssignment(courseId: string, assignment: ReturnType<typeof loadCourseContent>["finalProject"] & {} & { moduleId: string | null; position: number }, sync: boolean) {
+  const data = {
+    title: assignment.title, instructions: assignment.instructions, kind: assignment.kind, isRequired: assignment.required,
+    allowText: assignment.allowText, allowLinks: assignment.allowLinks, allowFiles: assignment.allowFiles, maxFiles: assignment.maxFiles,
+    moduleId: assignment.moduleId, position: assignment.position,
+  };
+  const existing = await db.assignment.findUnique({ where: { courseId_slug: { courseId, slug: assignment.slug } } });
+  if (!existing) { await db.assignment.create({ data: { ...data, courseId, slug: assignment.slug } }); return true; }
+  if (sync) { await db.assignment.update({ where: { id: existing.id }, data }); return true; }
+  return false;
 }
 
 main().catch((error) => { console.error(error); process.exitCode = 1; }).finally(() => db.$disconnect());
