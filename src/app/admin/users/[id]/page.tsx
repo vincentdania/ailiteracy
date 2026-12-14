@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { grantEnrollmentAction, revokeEnrollmentAction } from "@/app/actions/admin/commerce";
 import { grantQuizRetakeAction, reinstateUserAction, setUserRoleAction, suspendUserAction } from "@/app/actions/admin/users";
 import { ActionForm } from "@/components/admin/action-form";
 import { Badge } from "@/components/ui/badge";
-import { SelectField, TextAreaField, TextField } from "@/components/ui/field";
+import { CheckboxField, SelectField, TextAreaField, TextField } from "@/components/ui/field";
 import { PageHeader } from "@/components/ui/page-header";
 import { latestSubmissions, quizStatus } from "@/lib/assessments";
 import { certificateRequirements } from "@/lib/certificates";
@@ -69,6 +70,21 @@ export default async function UserDetailPage({ params }: { params: Promise<{ id:
           <TextField label="Extra attempts" name="extraAttempts" type="number" min={1} max={5} defaultValue={1} required className="w-32" />
         </div>
       </ActionForm>}
+    </section>}
+    {course && can(viewer.role, "students.manage") && <section className="card grid gap-3 p-5" aria-labelledby="access">
+      <h2 id="access" className="font-semibold">Course access</h2>
+      {learning?.enrollment?.status === "ACTIVE"
+        ? <ActionForm action={revokeEnrollmentAction} submitLabel="Remove access" pendingText="Saving…" variant="danger">
+          <p className="text-sm text-muted">Active since {formatDateTimeWat(learning.enrollment.activatedAt)}{learning.enrollment.orderId ? " (paid through Paystack)" : learning.enrollment.grantedById ? " (given by staff)" : ""}. Remove access after a refund, for example. Progress and payment records are kept.</p>
+          <input type="hidden" name="userId" value={user.id} />
+          <TextField label="Why? (kept in the audit log)" name="reason" required minLength={3} maxLength={300} className="max-w-xl" />
+        </ActionForm>
+        : <ActionForm action={grantEnrollmentAction} submitLabel="Give access" pendingText="Saving…">
+          <p className="text-sm text-muted">Gives lifetime access without a Paystack payment, for example a scholarship or a payment you confirmed another way. Use the payment page instead when Paystack has the payment.</p>
+          <input type="hidden" name="userId" value={user.id} />
+          <TextField label="Why? (kept in the audit log)" name="reason" required minLength={3} maxLength={300} className="max-w-xl" />
+          <CheckboxField label="Send the welcome email and Telegram invitation" name="notify" defaultChecked />
+        </ActionForm>}
     </section>}
     {can(viewer.role, "users.manageRoles") && !isSelf && <section className="card grid gap-3 p-5">
       <h2 className="font-semibold">Role</h2>

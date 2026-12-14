@@ -15,13 +15,14 @@ const STATUSES: SubmissionStatus[] = ["SUBMITTED", "CHANGES_REQUESTED", "APPROVE
 const LABEL: Record<SubmissionStatus, string> = { SUBMITTED: "Waiting", CHANGES_REQUESTED: "Changes requested", APPROVED: "Approved" };
 const TONE = { SUBMITTED: "accent", CHANGES_REQUESTED: "warning", APPROVED: "success" } as const;
 
-export default async function SubmissionsPage({ searchParams }: { searchParams: Promise<{ status?: string; kind?: string; page?: string }> }) {
+export default async function SubmissionsPage({ searchParams }: { searchParams: Promise<{ status?: string; kind?: string; page?: string; assignment?: string }> }) {
   await requirePermission("submissions.review", "/admin/submissions");
   const params = await searchParams;
   const status = params.status === "all" ? undefined : STATUSES.includes(params.status as SubmissionStatus) ? (params.status as SubmissionStatus) : "SUBMITTED";
   const kind = params.kind === "FINAL_PROJECT" || params.kind === "PRACTICAL" ? params.kind : undefined;
   const page = Math.max(1, Number.parseInt(params.page ?? "1", 10) || 1);
-  const where: Prisma.SubmissionWhereInput = { ...(status ? { status } : {}), ...(kind ? { assignment: { kind } } : {}) };
+  const assignmentId = params.assignment?.slice(0, 40);
+  const where: Prisma.SubmissionWhereInput = { ...(status ? { status } : {}), ...(kind ? { assignment: { kind } } : {}), ...(assignmentId ? { assignmentId } : {}) };
   const [total, submissions, waitingFinal] = await Promise.all([
     db.submission.count({ where }),
     db.submission.findMany({
@@ -31,7 +32,7 @@ export default async function SubmissionsPage({ searchParams }: { searchParams: 
     db.submission.count({ where: { status: "SUBMITTED", assignment: { kind: "FINAL_PROJECT" } } }),
   ]);
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const href = (changes: Record<string, string | undefined>) => `/admin/submissions?${new URLSearchParams(Object.entries({ status: params.status, kind, ...changes }).filter((entry): entry is [string, string] => Boolean(entry[1])))}`;
+  const href = (changes: Record<string, string | undefined>) => `/admin/submissions?${new URLSearchParams(Object.entries({ status: params.status, kind, assignment: assignmentId, ...changes }).filter((entry): entry is [string, string] => Boolean(entry[1])))}`;
 
   return <div className="grid gap-6">
     <PageHeader eyebrow="Admin" title="Submissions" description={`${waitingFinal} final ${waitingFinal === 1 ? "project is" : "projects are"} waiting for review. Oldest first.`} />

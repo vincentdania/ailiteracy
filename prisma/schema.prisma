@@ -522,27 +522,29 @@ enum LiveClassStatus {
 }
 
 model LiveClass {
-  id               String          @id @default(cuid())
-  courseId         String
-  course           Course          @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  moduleId         String?
-  module           Module?         @relation(fields: [moduleId], references: [id], onDelete: SetNull)
-  title            String
-  description      String          @default("")
-  startsAt         DateTime
-  durationMinutes  Int             @default(60)
-  platform         MeetingPlatform
-  meetingUrl       String
-  instructions     String          @default("")
-  status           LiveClassStatus @default(DRAFT)
-  recordingUrl     String?
-  recordingFileId  String?
-  recordingFile    FileUpload?     @relation(fields: [recordingFileId], references: [id], onDelete: SetNull)
-  recordingAddedAt DateTime?
-  reminderSentAt   DateTime?
-  createdById      String?
-  createdAt        DateTime        @default(now())
-  updatedAt        DateTime        @updatedAt
+  id                  String          @id @default(cuid())
+  courseId            String
+  course              Course          @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  moduleId            String?
+  module              Module?         @relation(fields: [moduleId], references: [id], onDelete: SetNull)
+  title               String
+  description         String          @default("")
+  startsAt            DateTime
+  durationMinutes     Int             @default(60)
+  platform            MeetingPlatform
+  meetingUrl          String
+  instructions        String          @default("")
+  status              LiveClassStatus @default(DRAFT)
+  recordingUrl        String?
+  recordingFileId     String?
+  recordingFile       FileUpload?     @relation(fields: [recordingFileId], references: [id], onDelete: SetNull)
+  recordingAddedAt    DateTime?
+  reminderSentAt      DateTime?
+  /// When students were emailed that the recording is ready (sent by the scheduled job).
+  recordingNotifiedAt DateTime?
+  createdById         String?
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
 
   resources   Resource[]
   suggestions Suggestion[]
@@ -588,6 +590,9 @@ model Suggestion {
   duplicateOf   Suggestion?      @relation("Duplicates", fields: [duplicateOfId], references: [id], onDelete: SetNull)
   duplicates    Suggestion[]     @relation("Duplicates")
   internalNote  String?
+  /// Public reply from the Hyrax team, shown to everyone who can see the suggestion.
+  response      String?
+  respondedAt   DateTime?
   createdAt     DateTime         @default(now())
   updatedAt     DateTime         @updatedAt
 

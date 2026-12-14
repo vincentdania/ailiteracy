@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Archive, ArrowRight, Award, BookOpen, CheckCircle2, MessagesSquare } from "lucide-react";
+import { Archive, ArrowRight, Award, BookOpen, CalendarDays, CheckCircle2, MessagesSquare } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
@@ -8,6 +8,8 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { certificateRequirements } from "@/lib/certificates";
 import { getFlagshipCourse } from "@/lib/course";
+import { liveClassPhase, nextLiveClass, PLATFORM_LABEL } from "@/lib/live-classes";
+import { formatDateTimeWat } from "@/lib/time";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/guards";
 import { getCompletedLessonIds, getCourseOutline, moduleProgress, progressSummary, resumeLesson } from "@/lib/learning";
@@ -59,10 +61,11 @@ export default async function DashboardPage() {
     </div>;
   }
 
-  const [completed, requirements, certificate] = await Promise.all([
+  const [completed, requirements, certificate, upcomingClass] = await Promise.all([
     getCompletedLessonIds(user.id, course.id),
     certificateRequirements(user.id, course.id),
     db.certificate.findUnique({ where: { userId_courseId: { userId: user.id, courseId: course.id } }, select: { publicId: true, revokedAt: true } }),
+    nextLiveClass(course.id),
   ]);
   const requirementsDone = requirements.items.filter((item) => item.done).length;
   const progress = progressSummary(outline, completed);
@@ -82,6 +85,16 @@ export default async function DashboardPage() {
         {next && <Link href={`/learn/${next.slug}`} className={buttonClasses({ size: "lg" })}>{progress.done ? "Continue learning" : "Start learning"}<ArrowRight aria-hidden className="size-4" /></Link>}
       </div>
       <ProgressBar value={progress.percent} label={`${progress.done} of ${progress.total} lessons complete`} showValue />
+    </section>
+
+    <section className="card flex flex-wrap items-center justify-between gap-4 p-6" aria-labelledby="next-class">
+      <div className="flex max-w-xl gap-4"><CalendarDays aria-hidden className="mt-1 size-6 shrink-0 text-accent" /><div className="grid gap-1">
+        <h2 id="next-class" className="text-sm font-semibold text-muted">Next live class</h2>
+        {upcomingClass ? <><p className="font-display text-xl font-semibold">{upcomingClass.title}</p><p className="text-sm text-body">{formatDateTimeWat(upcomingClass.startsAt)} on {PLATFORM_LABEL[upcomingClass.platform]}</p></>
+          : <p className="text-body">No class is scheduled yet. Suggest a topic you&apos;d like covered.</p>}
+      </div></div>
+      {upcomingClass ? <Link href={`/live/${upcomingClass.id}`} className={buttonClasses({ variant: liveClassPhase(upcomingClass) === "joinable" ? "primary" : "secondary" })}>{liveClassPhase(upcomingClass) === "joinable" ? "Join now" : "Class details"}</Link>
+        : <Link href="/community" className={buttonClasses({ variant: "secondary" })}>Suggest a topic</Link>}
     </section>
 
     <section aria-labelledby="pathway" className="grid gap-4">
