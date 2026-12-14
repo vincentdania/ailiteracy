@@ -5,7 +5,7 @@ import bcrypt from "bcryptjs";
 import { z } from "zod";
 import type { Role } from "@prisma/client";
 import { db } from "@/lib/db";
-import { enforceRateLimit } from "@/lib/redis";
+import { cache, enforceRateLimit } from "@/lib/redis";
 
 class EmailNotVerified extends CredentialsSignin { override code = "unverified"; }
 class AccountSuspended extends CredentialsSignin { override code = "suspended"; }
@@ -17,19 +17,34 @@ const credentialsSchema = z.object({ email: z.string().trim().email(), password:
 const TIMING_HASH = "$2b$12$NLBhc04hhNBZK5rBwgiavO9F1ANfXKTCFzhbSFG0T4386Q0uCWnHy";
 
 export const MAX_LOGIN_ATTEMPTS = 10;
+/**
+ * Failed sign-ins per network address, so guessing across many accounts is slowed too (sign-in can be posted
+ * without reCAPTCHA). Only failures count: many mobile users in Nigeria share one carrier address.
+ */
+export const MAX_FAILED_LOGINS_PER_IP = 50;
+
+function clientIp(request: Request | undefined) {
+  const h = request?.headers;
+  return h?.get("x-real-ip")?.trim() || h?.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+}
 
 const providers: NextAuthConfig["providers"] = [
   Credentials({
     credentials: { email: { label: "Email", type: "email" }, password: { label: "Password", type: "password" } },
-    async authorize(credentials) {
+    async authorize(credentials, request) {
       const parsed = credentialsSchema.safeParse(credentials);
       if (!parsed.success) return null;
       const email = parsed.data.email.toLowerCase();
       const limit = await enforceRateLimit(`login:${email}`, MAX_LOGIN_ATTEMPTS, 15 * 60);
       if (!limit.allowed) throw new TooManyAttempts();
+      const ipKey = `rate:login-fail-ip:${clientIp(request)}`;
+      if (Number((await cache().get(ipKey)) ?? 0) >= MAX_FAILED_LOGINS_PER_IP) throw new TooManyAttempts();
       const user = await db.user.findUnique({ where: { email } });
       const valid = await bcrypt.compare(parsed.data.password, user?.passwordHash ?? TIMING_HASH);
-      if (!user?.passwordHash || !valid) return null;
+      if (!user?.passwordHash || !valid) {
+        await cache().increment(ipKey, 15 * 60);
+        return null;
+      }
       if (user.suspendedAt) throw new AccountSuspended();
       if (!user.emailVerified) throw new EmailNotVerified();
       return { id: user.id, name: user.name, email: user.email, image: user.image, role: user.role, sessionVersion: user.sessionVersion };

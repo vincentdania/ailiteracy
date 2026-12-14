@@ -8,7 +8,7 @@ services:
       traefik.enable: "true"
       traefik.docker.network: coolify
       traefik.http.middlewares.learnhyrax-https.redirectscheme.scheme: https
-      traefik.http.middlewares.learnhyrax-old-domain.redirectregex.regex: ^https?://(?:www\.)?${OLD_HOST:-ailiteracy.ng}/(.*)
+      traefik.http.middlewares.learnhyrax-old-domain.redirectregex.regex: ^https?://[^/]+/(.*)
       traefik.http.middlewares.learnhyrax-old-domain.redirectregex.replacement: https://${APP_HOST:?set APP_HOST}/$${1}
       traefik.http.middlewares.learnhyrax-old-domain.redirectregex.permanent: "true"
       traefik.http.routers.learnhyrax-http.entrypoints: http
@@ -20,10 +20,10 @@ services:
       traefik.http.routers.learnhyrax-https.tls.certresolver: letsencrypt
       traefik.http.routers.learnhyrax-old-http.entrypoints: http
       traefik.http.routers.learnhyrax-old-http.middlewares: learnhyrax-old-domain
-      traefik.http.routers.learnhyrax-old-http.rule: Host(`${OLD_HOST:-ailiteracy.ng}`) || Host(`www.${OLD_HOST:-ailiteracy.ng}`)
+      traefik.http.routers.learnhyrax-old-http.rule: Host(`${OLD_HOST:-ailiteracy.ng}`) || Host(`www.${OLD_HOST:-ailiteracy.ng}`) || Host(`${LEGACY_HOST:-ai-literacy.65-109-8-231.sslip.io}`)
       traefik.http.routers.learnhyrax-old-https.entrypoints: https
       traefik.http.routers.learnhyrax-old-https.middlewares: learnhyrax-old-domain
-      traefik.http.routers.learnhyrax-old-https.rule: Host(`${OLD_HOST:-ailiteracy.ng}`) || Host(`www.${OLD_HOST:-ailiteracy.ng}`)
+      traefik.http.routers.learnhyrax-old-https.rule: Host(`${OLD_HOST:-ailiteracy.ng}`) || Host(`www.${OLD_HOST:-ailiteracy.ng}`) || Host(`${LEGACY_HOST:-ai-literacy.65-109-8-231.sslip.io}`)
       traefik.http.routers.learnhyrax-old-https.tls: "true"
       traefik.http.routers.learnhyrax-old-https.tls.certresolver: letsencrypt
       traefik.http.services.learnhyrax.loadbalancer.server.port: "3000"
