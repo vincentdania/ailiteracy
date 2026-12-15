@@ -6,7 +6,7 @@ These rules apply to the Next.js app in `src/`. Design tokens live in `src/app/g
 
 - Load fonts through `next/font/google` in `src/app/layout.tsx`: **Inter Tight** 600/700 for headings, **Inter** 400/500/600 for body copy and UI, and **Source Code Pro** 400/500 for code, file names and small mono labels. Set `display: "swap"`. Do not add other families, CSS imports or runtime Google Fonts requests. (The certificate PDF keeps its own embedded fonts.)
 - `--font-display`, `--font-sans` and `--font-mono` in `src/app/globals.css` point at those variables. Type sizes for marketing pages are tokens (`text-display-lg`, `text-headline-lg`, `text-headline-md`, `text-mono-sm`, plus `-mobile` variants).
-- Left-aligned, balanced headings; body copy 17–18 px with line-height near 1.6. Section eyebrows are small uppercase mono labels in royal blue (`.eyebrow`), numbered on the homepage ("03 / The 4-week journey").
+- Left-aligned, balanced headings; body copy 17–18 px with line-height near 1.6. Section eyebrows are small uppercase mono labels in royal blue (`.eyebrow`). Keep homepage copy short: one idea per section, one line per card.
 
 ## Visual style (Hyrax AI Academy design, Dec 2026)
 

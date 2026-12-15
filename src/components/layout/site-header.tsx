@@ -5,10 +5,10 @@ import { buttonClasses } from "@/components/ui/button";
 import { getCurrentUser } from "@/lib/guards";
 
 const links = [
-  { href: "/#why-agents", label: "Why agents" },
   { href: "/#builds", label: "What you'll build" },
   { href: "/#curriculum", label: "4-week journey" },
   { href: "/#starter-kit", label: "Starter Kit" },
+  { href: "/#pricing", label: "Pricing" },
   { href: "/#faq", label: "FAQ" },
 ];
 
