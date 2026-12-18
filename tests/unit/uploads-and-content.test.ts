@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { unzipSync } from "fflate";
 import { loadCourseContent } from "../../prisma/content";
 import { identifyFile, safeFileName } from "@/lib/uploads";
-import { starterKitZip } from "@/lib/starter-kit";
+import { DOWNLOADS, downloadBytes, isDownloadSlug, starterKitZip } from "@/lib/starter-kit";
 
 describe("upload checks", () => {
   it("identifies files by their bytes, not just their name", () => {
@@ -40,8 +40,16 @@ describe("Starter Kit download", () => {
   it("contains the README, deployment guides and every starter skill", () => {
     const files = Object.keys(unzipSync(starterKitZip().bytes));
     expect(files).toContain("personal-ai-agent-starter-kit/README.md");
+    expect(files).toContain("personal-ai-agent-starter-kit/cheat-sheets/claude-prompts-for-hermes.pdf");
     expect(files.filter((file) => file.includes("/deployment/")).length).toBeGreaterThanOrEqual(5);
     expect(files.filter((file) => file.endsWith("/SKILL.md")).length).toBeGreaterThanOrEqual(9);
     expect(files.some((file) => file.includes("__pycache__"))).toBe(false);
+  });
+
+  it("serves only known downloads, and every one exists as a PDF", () => {
+    expect(isDownloadSlug("claude-cheat-sheet")).toBe(true);
+    expect(isDownloadSlug("../../.env")).toBe(false);
+    expect(isDownloadSlug("toString")).toBe(false);
+    for (const slug of Object.keys(DOWNLOADS)) if (isDownloadSlug(slug)) expect(downloadBytes(slug).subarray(0, 5).toString()).toBe("%PDF-");
   });
 });

@@ -10,6 +10,7 @@ This kit gives you a head start on everything you build in the course:
 | `deployment/` | Step-by-step guides: install checklist, always-on server, Hermes Cloud, security checklist, backups and updates |
 | `templates/` | Ready-to-edit templates: `SOUL.md`, memory starter, `AGENTS.md` for a project folder, a blank annotated skill, and a workflow brief |
 | `skills/` | Eight tested starter skills you can install straight away |
+| `cheat-sheets/` | A PDF of copy-and-paste prompts for asking Claude to help you install, configure and update Hermes safely |
 | `tools/` | `validate_skills.py`, the script we use to test the skills, so you can check your own |
 
 ## The starter skills
