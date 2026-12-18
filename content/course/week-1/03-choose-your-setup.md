@@ -27,7 +27,7 @@ You can start on your computer and move to Hermes Cloud later. Hermes 1.0 can mo
 
 ### A word about power and internet
 
-Scheduled jobs only run while Hermes is running. If your laptop sleeps, loses power or goes offline, the morning briefing you schedule in Week 4 will run late or not at all. That is fine while you learn. When you rely on your agent every day, consider Hermes Cloud, or a small always-on server (covered in the Starter Kit's deployment guide).
+Scheduled jobs only run while Hermes is running. If your laptop sleeps, loses power or goes offline, the morning briefing you schedule in Week 4 will run late or not at all. That is fine while you learn. When you rely on your agent every day, consider Hermes Cloud or a small always-on server. Week 4, lesson 3 compares every option with current prices.
 
 ## Decision 2: the AI model
 
@@ -37,7 +37,8 @@ Hermes needs a model provider. The provider runs the AI model and charges for us
 |---|---|---|
 | **Free start** | Hermes's first-run setup may offer "Free, start now — no account, no API key" | Trying Hermes on day one. It uses one starter model with limits, and is not offered everywhere or forever. |
 | **Nous Portal** | One sign-in from Hermes gives you 300+ models plus web search, image generation and browser tools | The simplest paid setup, with no separate keys to manage |
-| **Your own API key** (OpenRouter, OpenAI, Anthropic, Google Gemini, DeepSeek and others) | Create an account with the provider, add credit, create an API key and paste it into Hermes | People who already have an account, or want to pay one provider directly |
+| **Your own API key** (OpenRouter, OpenAI, Anthropic, Google Gemini, DeepSeek and others) | Create an account with the provider, add credit, create an API key and paste it into Hermes | People who already have an account, or want to pay one provider directly. Lesson 6 sets up OpenRouter step by step. |
+| **A subscription you already pay for** (ChatGPT, Claude) | Sign in to your plan from Hermes, where the company allows it | ChatGPT Plus or Pro users. Claude plans have strict rules: lesson 7 explains what works. |
 
 > **New word:** An **API key** is a long secret code that lets Hermes use your account with a provider. Anyone who has it can spend your credit, so treat it like a password.
 

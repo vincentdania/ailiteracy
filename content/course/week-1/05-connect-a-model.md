@@ -46,6 +46,8 @@ To change provider or model later, run:
 hermes model
 ```
 
+> **Tip:** Lesson 6 walks through creating a spending-limited OpenRouter key, and lesson 7 covers using a ChatGPT or Claude subscription you already pay for. Both are optional.
+
 > **Note:** Keys you save this way are stored in your Hermes folder in a file called `.env`, not in your chats. That is exactly where they belong.
 
 ## Your first conversation

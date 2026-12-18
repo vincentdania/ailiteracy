@@ -68,5 +68,13 @@ questions:
         correct: true
       - text: The model said it was confident
     explanation: Test several times with realistic and awkward inputs before you trust a workflow.
+  - prompt: You want your morning briefing to run every day, even when your laptop is closed. Which options keep it running?
+    options:
+      - text: Leaving Hermes installed on the laptop is enough.
+      - text: Running Hermes on a small always-on server (VPS) or on Hermes Cloud.
+        correct: true
+      - text: Choosing a more expensive AI model.
+      - text: Turning on /yolo mode.
+    explanation: Scheduled jobs only run while Hermes is running. A VPS or Hermes Cloud stays on when your laptop sleeps or loses power.
 ---
 Eight questions on tools, workflows, scheduled jobs and keeping your agent reliable. You need 70% to pass and have three attempts.

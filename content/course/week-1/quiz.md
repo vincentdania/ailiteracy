@@ -68,5 +68,21 @@ questions:
         correct: true
       - text: Paste your API key into the group so they can test it
     explanation: Commands from unknown sources can steal keys or damage your computer. Only run commands from the official docs and this course.
+  - prompt: You created an OpenRouter key for Hermes. What is the best way to limit damage if it ever leaks?
+    options:
+      - text: Paste it into your SOUL.md so the agent can protect it.
+      - text: Give the key a small credit limit, keep only a small prepaid balance, and delete the key if it leaks.
+        correct: true
+      - text: Turn on automatic top-up so the agent never runs out.
+      - text: Share it only in the course Telegram group.
+    explanation: A per-key credit limit and a small prepaid balance cap what a leaked or misused key can spend. Delete a leaked key and create a new one.
+  - prompt: You pay for Claude Pro and want Claude models in Hermes. Which route follows Anthropic's rules?
+    options:
+      - text: Copy your Claude login into Hermes so the Pro allowance pays for the agent.
+      - text: Install a plugin that makes Hermes pretend to be Claude Code.
+      - text: Create an Anthropic API key in the Claude Console with a small prepaid balance, or use Claude models through OpenRouter.
+        correct: true
+      - text: There is no way to use Claude models in Hermes.
+    explanation: Anthropic does not allow other apps to use Free, Pro, Max or Ultra plan sign-ins. An API key, billed per use, is the supported route.
 ---
 Eight questions on what an agent is, choosing a setup, installing Hermes and fixing common problems. You need 70% to pass and have three attempts.

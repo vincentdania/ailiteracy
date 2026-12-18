@@ -11,7 +11,7 @@ You have two options:
 
 ## What you need
 
-- A small Linux virtual private server (VPS) running **Ubuntu 24.04** (or 22.04). Hermes's command-line install works on any mainstream provider. Choose a plan with at least 2 GB of memory.
+- A small Linux virtual private server (VPS) running **Ubuntu 24.04** (or 22.04). Hermes's command-line install works on any mainstream provider. Choose a plan with 2 to 4 GB of memory (Hermes's minimum is 1 GB). In December 2026 that cost about €6 a month at Hetzner (CX23, 4 GB) or $12 to $24 a month at DigitalOcean (2 to 4 GB); check current prices before you buy.
 - A way to connect with SSH from your computer (Terminal on macOS/Linux; PowerShell or Windows Terminal on Windows).
 
 Hermes on the server uses your model provider over the internet, so the server does not need a powerful processor.

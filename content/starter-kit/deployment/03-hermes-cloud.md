@@ -7,7 +7,17 @@ Hermes Cloud is Nous Research's managed hosting for Hermes Agent. Your agent run
 - You want an always-on agent without maintaining a server.
 - You use Telegram or scheduled jobs every day.
 
-Hermes Cloud is a paid service. Check the current plans and prices on the Hermes Cloud page before subscribing, and compare them with running your own server (`02-always-on-server.md`).
+## What it costs
+
+Each paid Nous Portal plan includes one Cloud agent and monthly model credit (prices checked 18 December 2026, in US dollars; confirm on Nous Portal before subscribing):
+
+| Plan | Price | Model credit each month | Included Cloud agent |
+|---|---|---|---|
+| Plus | $20 a month | $22 | 4 GB memory, 25 GB storage |
+| Super | $100 a month | $110 | 4 GB memory, 100 GB storage |
+| Ultra | $200 a month | $220 | 8 GB memory, 100 GB storage |
+
+The free plan has no Cloud agent. Extra or larger agents are charged per day from your Nous credit, and Portal shows the price before you create one. Compare this with running your own server (`02-always-on-server.md`), which costs about €6 to $24 a month for the server plus your model bill. Course lesson "Choose where your agent lives" (Week 4) compares all the options.
 
 ## Moving your agent to the cloud
 
