@@ -19,10 +19,10 @@ const COURSE = {
 };
 
 const WEEKS = [
-  { weekNumber: 1, title: "Deploy Your Personal AI Agent", summary: "Understand personal AI agents and Hermes Agent, prepare your environment, install and deploy Hermes, connect an AI model and fix common installation problems.", outcome: "You have deployed and tested a working Hermes Agent." },
+  { weekNumber: 1, title: "Deploy Your Personal AI Agent", summary: "Understand personal AI agents and Hermes Agent, prepare your environment, install and deploy Hermes, connect an AI model (including OpenRouter keys and ChatGPT or Claude subscriptions) and fix common installation problems.", outcome: "You have deployed and tested a working Hermes Agent." },
   { weekNumber: 2, title: "Personalise Your AI Agent", summary: "Set your agent's identity, personal instructions, preferences and behaviour, give it useful memory and context, connect communication channels and set permissions.", outcome: "You have a personalised AI assistant configured to understand your needs." },
   { weekNumber: 3, title: "Discover and Build AI Skills", summary: "Learn what skills are and how SKILL.md files work, find, evaluate and install skills, customise them, write your own from scratch and keep untrusted instructions out.", outcome: "You can discover, install, modify and create useful skills for your agent." },
-  { weekNumber: 4, title: "Put Your Agent to Work", summary: "Connect tools and integrations, build multi-step workflows with human approvals, automate repetitive tasks, test them and assemble your personal AI operating system.", outcome: "You can demonstrate a personal AI agent completing practical tasks." },
+  { weekNumber: 4, title: "Put Your Agent to Work", summary: "Connect tools and integrations, build multi-step workflows with human approvals, choose where your agent runs (your PC, a server or Hermes Cloud), automate repetitive tasks, test them and assemble your personal AI operating system.", outcome: "You can demonstrate a personal AI agent completing practical tasks." },
 ];
 
 async function main() {
@@ -30,6 +30,7 @@ async function main() {
   for (const [index, week] of WEEKS.entries()) {
     const existing = await db.module.findFirst({ where: { courseId: course.id, weekNumber: week.weekNumber } });
     if (!existing) await db.module.create({ data: { ...week, courseId: course.id, position: index + 1 } });
+    else if (process.env.SEED_CONTENT === "sync") await db.module.update({ where: { id: existing.id }, data: { title: week.title, summary: week.summary, outcome: week.outcome } });
   }
 
   await seedContent(course.id);
@@ -55,12 +56,20 @@ async function seedContent(courseId: string) {
   for (const week of weeks) {
     const weekModule = await db.module.findFirst({ where: { courseId, weekNumber: week.weekNumber } });
     if (!weekModule) throw new Error(`No module for week ${week.weekNumber}`);
+    let addedToWeek = false;
     for (const lesson of week.lessons) {
       const data = { title: lesson.title, summary: lesson.summary, body: lesson.body, estimatedMinutes: lesson.minutes, isRequired: lesson.required, position: lesson.position, moduleId: weekModule.id };
       const existing = await db.lesson.findUnique({ where: { courseId_slug: { courseId, slug: lesson.slug } } });
-      if (!existing) { await db.lesson.create({ data: { ...data, courseId, slug: lesson.slug } }); counts.lessons++; }
+      if (!existing) { await db.lesson.create({ data: { ...data, courseId, slug: lesson.slug } }); counts.lessons++; addedToWeek = true; }
       else if (sync) { await db.lesson.update({ where: { id: existing.id }, data }); counts.lessons++; }
       else counts.skipped++;
+    }
+    // A new lesson file shifts the numbering of the ones after it. Keep the order of
+    // existing lessons in step with the files, without touching their (possibly edited) text.
+    if (addedToWeek && !sync) {
+      for (const lesson of week.lessons) {
+        await db.lesson.updateMany({ where: { courseId, slug: lesson.slug, moduleId: weekModule.id }, data: { position: lesson.position } });
+      }
     }
     if (week.quiz) {
       const { quiz } = week;

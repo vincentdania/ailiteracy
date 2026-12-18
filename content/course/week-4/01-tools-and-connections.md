@@ -18,7 +18,7 @@ Hermes groups its abilities into **toolsets**. The main ones:
 | `browser` | Control a web browser | Sites without an API |
 | `memory`, `session_search` | Remember and recall | Personal context |
 | `skills` | Load and manage skills | Everything in Week 3 |
-| `cronjob` | Create scheduled jobs | Lesson 3 |
+| `cronjob` | Create scheduled jobs | Lesson 4 |
 | `messaging` | Send messages through the gateway | Telegram delivery |
 | `vision`, `image_gen`, `tts` | Read images, make images, speak | Screenshots, graphics, voice |
 
