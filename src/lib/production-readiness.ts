@@ -1,40 +1,35 @@
 type Environment = Record<string, string | undefined>;
 
-function configured(value: string | undefined) {
-  if (!value) return false;
+function configured(value: string | undefined, minLength = 12) {
+  if (!value || value.length < minLength) return false;
   const normalized = value.toLowerCase();
-  return value.length >= 12 && !normalized.includes("replace-with") && !normalized.includes("change-me") && !normalized.includes("local-development");
+  return !normalized.includes("replace-with") && !normalized.includes("change-me") && !normalized.includes("local-dev");
 }
 
+/** Settings that must be right before the app may serve real students. */
 export function productionReadinessIssues(environment: Environment = process.env) {
   const issues: string[] = [];
-
   if (environment.INTEGRATION_MODE !== "live") issues.push("INTEGRATION_MODE");
-  if (!configured(environment.AUTH_SECRET) || (environment.AUTH_SECRET?.length ?? 0) < 32) issues.push("AUTH_SECRET");
-  if (!configured(environment.ADMIN_TRIGGER_SECRET) || (environment.ADMIN_TRIGGER_SECRET?.length ?? 0) < 24) issues.push("ADMIN_TRIGGER_SECRET");
-
+  if (!configured(environment.AUTH_SECRET, 32)) issues.push("AUTH_SECRET");
   try {
-    const publicUrl = new URL(environment.NEXTAUTH_URL ?? "");
-    if (publicUrl.protocol !== "https:") issues.push("NEXTAUTH_URL");
+    if (new URL(environment.NEXTAUTH_URL ?? "").protocol !== "https:") issues.push("NEXTAUTH_URL");
   } catch {
     issues.push("NEXTAUTH_URL");
   }
-
   if (!environment.RESEND_API_KEY) issues.push("RESEND_API_KEY");
   if (!environment.EMAIL_FROM?.includes("@")) issues.push("EMAIL_FROM");
-  if (environment.ALLOW_MOCK_CHECKOUT === "true") issues.push("ALLOW_MOCK_CHECKOUT");
-  if (environment.SHOW_DEMO_CREDENTIALS === "true") issues.push("SHOW_DEMO_CREDENTIALS");
-  if (environment.ADMIN_PREVIEW_ENABLED === "true") issues.push("ADMIN_PREVIEW_ENABLED");
-
-  if (!environment.PAYSTACK_SECRET_KEY) issues.push("PAYMENT_PROVIDER");
-
-  return [...new Set(issues)];
+  if (!environment.PAYSTACK_SECRET_KEY) issues.push("PAYSTACK_SECRET_KEY");
+  if (!environment.UPLOAD_DIR) issues.push("UPLOAD_DIR");
+  return issues;
 }
 
+/** Optional settings that are half-configured or switched off. */
 export function productionReadinessWarnings(environment: Environment = process.env) {
   const warnings: string[] = [];
   if (Boolean(environment.RECAPTCHA_SITE_KEY) !== Boolean(environment.RECAPTCHA_SECRET_KEY)) warnings.push("RECAPTCHA_KEY_PAIR");
   if (!environment.RECAPTCHA_SITE_KEY && !environment.RECAPTCHA_SECRET_KEY) warnings.push("RECAPTCHA_DISABLED");
   if (Boolean(environment.AUTH_GOOGLE_ID) !== Boolean(environment.AUTH_GOOGLE_SECRET)) warnings.push("GOOGLE_OAUTH_KEY_PAIR");
+  if (environment.PAYSTACK_SECRET_KEY?.startsWith("sk_test_") && environment.APP_ENV === "production") warnings.push("PAYSTACK_TEST_KEY_IN_PRODUCTION");
+  if (!configured(environment.CRON_SECRET, 24)) warnings.push("CRON_SECRET_MISSING");
   return warnings;
 }

@@ -1,9 +1,21 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { GoogleButton, OrDivider } from "@/components/auth/google-button";
 import { SignupForm } from "@/components/auth/signup-form";
-import { googleSignInAction } from "@/app/actions/auth";
-import { Button } from "@/components/ui/button";
+import { googleEnabled } from "@/lib/auth";
+import { getCurrentUser } from "@/lib/guards";
 
-export default async function SignupPage({ searchParams }: { searchParams: Promise<{ ref?: string }> }) {
-  const { ref } = await searchParams;
-  const googleEnabled = Boolean(process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET);
-  return <><p className="eyebrow">Get started</p><h1 className="display mt-3 text-[clamp(2.125rem,3.4vw,3rem)]">Choose your AI track.</h1><p className="mb-8 mt-4 text-[#4d5768]">Create an account to buy one or both tracks and keep your lessons in one place.</p>{googleEnabled && <><form action={googleSignInAction}><input type="hidden" name="next" value="/dashboard" /><Button type="submit" variant="secondary" size="lg" className="w-full bg-white"><span aria-hidden="true" className="mr-3 grid size-6 place-items-center rounded-full border border-[#cbd5e1] font-display text-sm font-black text-[#10294f]">G</span>Sign up with Google</Button></form><div className="my-6 flex items-center gap-3 text-xs font-bold uppercase tracking-widest text-[#8a94a6]"><span className="h-px flex-1 bg-[#dfe5ee]" />or use email<span className="h-px flex-1 bg-[#dfe5ee]" /></div></>}<SignupForm referral={ref} recaptchaSiteKey={process.env.RECAPTCHA_SITE_KEY} /></>;
+export const metadata: Metadata = { title: "Create your account", description: "Create your Learn Hyrax account to enrol in the Personal AI Agents Masterclass." };
+
+export default async function SignupPage() {
+  if (await getCurrentUser()) redirect("/dashboard");
+  return <>
+    <p className="eyebrow">Step 1 of 2</p>
+    <h1 className="display mt-2 text-[2.1rem]">Create your account</h1>
+    <p className="mt-2 mb-7 text-muted">Next you&apos;ll pay securely with Paystack and get instant access to the full course.</p>
+    {googleEnabled && <><GoogleButton next="/dashboard" label="Sign up with Google" /><OrDivider /></>}
+    <SignupForm recaptchaSiteKey={process.env.RECAPTCHA_SITE_KEY} />
+    <p className="mt-6 text-center text-sm text-muted">Already have an account? <Link className="link" href="/login">Sign in</Link></p>
+  </>;
 }

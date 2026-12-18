@@ -1,26 +1,58 @@
-import { redirect } from "next/navigation";
-import { broadcastPushAction } from "@/app/actions/admin";
-import { Button } from "@/components/ui/button";
-import { accessStatus, formatAccessDate } from "@/lib/access";
-import { auth } from "@/lib/auth";
+import Link from "next/link";
+import { PageHeader } from "@/components/ui/page-header";
+import { Stat } from "@/components/ui/stat";
+import { getFlagshipCourse } from "@/lib/course";
 import { db } from "@/lib/db";
-import { TRACKS } from "@/lib/tracks";
+import { requirePermission } from "@/lib/guards";
+import { nextLiveClass } from "@/lib/live-classes";
+import { formatNaira } from "@/lib/money";
+import { can } from "@/lib/permissions";
+import { formatDateTimeWat } from "@/lib/time";
 
-export const dynamic = "force-dynamic";
-export default async function AdminPage() {
-  const session = await auth();
-  if (!session?.user.id || session.user.role !== "ADMIN") redirect("/dashboard");
-  const currentAdmin = await db.user.findUnique({ where: { id: session.user.id }, select: { role: true } });
-  if (currentAdmin?.role !== "ADMIN") redirect("/dashboard");
-  const [courses, enrollments, transactions] = await Promise.all([
-    db.course.findMany({ where: { slug: { in: TRACKS.map((track) => track.slug) } }, select: { slug: true, title: true, priceNgn: true, paystackProductCode: true, _count: { select: { modules: true } } } }),
-    db.enrollment.findMany({ where: { course: { slug: { in: TRACKS.map((track) => track.slug) } } }, include: { user: { select: { name: true, email: true } }, course: { select: { title: true } } }, orderBy: { purchasedAt: "desc" }, take: 100 }),
-    db.transaction.findMany({ where: { status: "SUCCESS", currency: "NGN", course: { slug: { in: TRACKS.map((track) => track.slug) } } }, select: { amount: true } }),
+export default async function AdminOverviewPage() {
+  const viewer = await requirePermission("admin.access");
+  const course = await getFlagshipCourse();
+  const since30 = new Date(Date.now() - 30 * 86_400_000);
+  const since7 = new Date(Date.now() - 7 * 86_400_000);
+  const seePayments = can(viewer.role, "payments.view");
+  const [students, activeEnrolments, newEnrolments, revenue30, waitingReview, waitingFinal, openSuggestions, certificates, failedEmails, upcoming, recentEnrolments] = await Promise.all([
+    db.user.count({ where: { role: "STUDENT" } }),
+    db.enrollment.count({ where: { status: "ACTIVE" } }),
+    db.enrollment.count({ where: { status: "ACTIVE", activatedAt: { gte: since30 } } }),
+    seePayments ? db.order.aggregate({ where: { status: "SUCCESS", paidAt: { gte: since30 } }, _sum: { amountKobo: true } }) : null,
+    db.submission.count({ where: { status: "SUBMITTED", assignment: { kind: "PRACTICAL" } } }),
+    db.submission.count({ where: { status: "SUBMITTED", assignment: { kind: "FINAL_PROJECT" } } }),
+    db.suggestion.count({ where: { status: "NEW", duplicateOfId: null } }),
+    db.certificate.count({ where: { revokedAt: null } }),
+    db.emailMessage.count({ where: { status: "FAILED", createdAt: { gte: since7 } } }),
+    course ? nextLiveClass(course.id) : null,
+    db.enrollment.findMany({ where: { status: "ACTIVE" }, orderBy: { activatedAt: "desc" }, take: 8, include: { user: { select: { id: true, name: true, email: true } } } }),
   ]);
-  const revenue = transactions.reduce((sum, item) => sum + Number(item.amount), 0);
-  return <div className="mx-auto max-w-6xl"><p className="eyebrow">Admin</p><h1 className="display mt-3 text-5xl text-[#10294f]">Track overview</h1><div className="mt-8 grid gap-4 sm:grid-cols-3"><div className="surface p-6"><p>Paid enrollments</p><strong className="mt-2 block text-3xl">{enrollments.length}</strong></div><div className="surface p-6"><p>Active access</p><strong className="mt-2 block text-3xl">{enrollments.filter((item) => accessStatus(item).active).length}</strong></div><div className="surface p-6"><p>NGN revenue</p><strong className="mt-2 block text-3xl">₦{revenue.toLocaleString()}</strong></div></div>
-    <section className="mt-6 grid gap-4 lg:grid-cols-2">{courses.map((course) => <article key={course.slug} className="surface p-6"><h2 className="font-display text-xl font-bold">{course.title}</h2><p className="mt-3 text-sm text-[#4d5768]">₦{Number(course.priceNgn).toLocaleString()} · {course._count.modules} modules · Paystack product {course.paystackProductCode ?? "not configured"}</p></article>)}</section>
-    <section className="surface mt-6 p-6"><h2 className="font-display text-xl font-bold">Push broadcast</h2><form action={broadcastPushAction} className="mt-4 grid gap-3"><input className="rounded-xl border p-3" name="title" defaultValue="Your next lesson is ready" aria-label="Title" /><textarea className="min-h-24 rounded-xl border p-3" name="body" defaultValue="Open your dashboard to continue your track." aria-label="Message" /><Button>Send to subscribers</Button></form></section>
-    <section className="surface mt-6 overflow-hidden"><h2 className="border-b p-6 font-display text-xl font-bold">Learners</h2><ul className="divide-y">{enrollments.map((item) => <li className="flex flex-wrap justify-between gap-2 p-5 text-sm" key={item.id}><div><strong>{item.user.name ?? item.user.email}</strong><p className="text-[#4d5768]">{item.user.email} · {item.course.title}</p></div><p>{accessStatus(item).active ? "Active" : "Expired"} · purchased {formatAccessDate(item.purchasedAt)} · ends {item.expiresAt ? formatAccessDate(item.expiresAt) : "unknown"}</p></li>)}</ul></section>
+  const todo = [
+    waitingFinal > 0 && can(viewer.role, "submissions.review") && { href: "/admin/submissions?kind=FINAL_PROJECT", text: `${waitingFinal} final ${waitingFinal === 1 ? "project needs" : "projects need"} review. Certificates wait on these.` },
+    waitingReview > 0 && can(viewer.role, "submissions.review") && { href: "/admin/submissions?kind=PRACTICAL", text: `${waitingReview} weekly ${waitingReview === 1 ? "assignment" : "assignments"} submitted (feedback optional).` },
+    openSuggestions > 0 && can(viewer.role, "suggestions.manage") && { href: "/admin/suggestions", text: `${openSuggestions} new ${openSuggestions === 1 ? "suggestion" : "suggestions"} to look at.` },
+    !upcoming && can(viewer.role, "liveClasses.manage") && { href: "/admin/live/new", text: "No live class is scheduled. Schedule the next one." },
+    failedEmails > 0 && can(viewer.role, "settings.manage") && { href: "/admin/emails/log?status=FAILED", text: `${failedEmails} ${failedEmails === 1 ? "email" : "emails"} failed to send this week.` },
+  ].filter((item): item is { href: string; text: string } => Boolean(item));
+  return <div className="grid gap-8">
+    <PageHeader eyebrow="Admin" title="Overview" />
+    <section aria-label="Key numbers" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <Stat label="Students with access" value={activeEnrolments.toLocaleString("en-NG")} hint={`${newEnrolments} joined in the last 30 days · ${students.toLocaleString("en-NG")} accounts`} />
+      {revenue30 && <Stat label="Paid in the last 30 days" value={formatNaira(revenue30._sum.amountKobo ?? 0)} hint={<Link className="link" href="/admin/payments">All payments</Link>} />}
+      <Stat label="Certificates issued" value={certificates.toLocaleString("en-NG")} />
+      <Stat label="Next live class" value={upcoming ? <span className="text-xl">{formatDateTimeWat(upcoming.startsAt)}</span> : "None"} hint={upcoming?.title} />
+    </section>
+    <section className="card grid gap-3 p-5" aria-labelledby="todo">
+      <h2 id="todo" className="font-semibold">Needs attention</h2>
+      {todo.length ? <ul className="grid gap-2">{todo.map((item) => <li key={item.href}><Link className="link" href={item.href}>{item.text}</Link></li>)}</ul> : <p className="text-sm text-muted">Nothing is waiting.</p>}
+    </section>
+    <section className="card overflow-hidden">
+      <div className="flex items-center justify-between border-b border-line px-5 py-4"><h2 className="font-semibold">Newest students</h2><Link className="link text-sm" href="/admin/users">All people</Link></div>
+      <ul className="divide-y divide-line">
+        {recentEnrolments.length === 0 && <li className="px-5 py-4 text-sm text-muted">No students yet.</li>}
+        {recentEnrolments.map((enrolment) => <li key={enrolment.id}><Link href={`/admin/users/${enrolment.user.id}`} className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 hover:bg-sand"><span><span className="font-semibold">{enrolment.user.name}</span> <span className="text-sm text-muted">{enrolment.user.email}</span></span><span className="text-xs text-subtle">{formatDateTimeWat(enrolment.activatedAt)}</span></Link></li>)}
+      </ul>
+    </section>
   </div>;
 }

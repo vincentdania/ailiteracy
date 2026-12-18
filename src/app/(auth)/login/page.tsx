@@ -1,10 +1,47 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-import { credentialsLoginAction, googleSignInAction } from "@/app/actions/auth";
-import { Button } from "@/components/ui/button";
+import { redirect } from "next/navigation";
+import { loginAction } from "@/app/actions/auth";
+import { GoogleButton, OrDivider } from "@/components/auth/google-button";
 import { RecaptchaWidget } from "@/components/auth/recaptcha-widget";
+import { Alert } from "@/components/ui/alert";
+import { TextField } from "@/components/ui/field";
+import { SubmitButton } from "@/components/ui/submit-button";
+import { googleEnabled } from "@/lib/auth";
+import { getCurrentUser } from "@/lib/guards";
+import { safeRedirectPath } from "@/lib/utils";
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; error?: string }> }) {
+export const metadata: Metadata = { title: "Sign in", description: "Sign in to Learn Hyrax." };
+
+const ERRORS: Record<string, string> = {
+  credentials: "That email and password don't match. Check them and try again.",
+  unverified: "Please confirm your email address first. We can send you a new link.",
+  suspended: "This account has been suspended. Contact support if you think this is a mistake.",
+  rate_limited: "Too many sign-in attempts. Wait 15 minutes, or reset your password.",
+  recaptcha: "Please complete the security check, then sign in again.",
+  google_unverified: "Google did not confirm that email address. Try another sign-in method.",
+  OAuthAccountNotLinked: "Sign in with your email and password instead.",
+};
+
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; error?: string; email?: string; code?: string }> }) {
   const params = await searchParams;
-  const googleEnabled = Boolean(process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET);
-  return <><p className="eyebrow">Welcome back</p><h1 className="display mt-3 text-[clamp(2.125rem,3.4vw,3rem)]">Pick up where you left off.</h1><p className="mb-8 mt-4 leading-7 text-[#4d5768]">Sign in to continue your tracks.</p>{googleEnabled && <><form action={googleSignInAction}><input type="hidden" name="next" value={params.next ?? "/dashboard"} /><Button type="submit" variant="secondary" size="lg" className="w-full bg-white"><span aria-hidden="true" className="mr-3 grid size-6 place-items-center rounded-full border border-[#cbd5e1] font-display text-sm font-black text-[#10294f]">G</span>Continue with Google</Button></form><div className="my-6 flex items-center gap-3 text-xs font-bold uppercase tracking-widest text-[#8a94a6]"><span className="h-px flex-1 bg-[#dfe5ee]" />or use email<span className="h-px flex-1 bg-[#dfe5ee]" /></div></>}<form action={credentialsLoginAction} className="grid gap-4"><input type="hidden" name="next" value={params.next ?? "/dashboard"} /><label className="grid gap-2 text-sm font-bold">Email address<input required type="email" name="email" autoComplete="email" className="focus-ring h-12 rounded-xl border border-[#cbd5e1] bg-white px-4 font-normal" /></label><label className="grid gap-2 text-sm font-bold">Password<input required type="password" name="password" autoComplete="current-password" className="focus-ring h-12 rounded-xl border border-[#cbd5e1] bg-white px-4 font-normal" /></label>{params.error && <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{params.error === "recaptcha" ? "Please complete the security check, then sign in again." : "That email and password do not match. Check them and try again."}</p>}<RecaptchaWidget siteKey={process.env.RECAPTCHA_SITE_KEY} /><Button size="lg">Sign in</Button></form><p className="mt-6 text-center text-sm text-[#4d5768]">New here? <Link className="font-bold text-[#10294f]" href="/signup">Create an account</Link></p></>;
+  const next = safeRedirectPath(params.next);
+  if (await getCurrentUser()) redirect(next);
+  const errorKey = params.error === "CredentialsSignin" ? (params.code ?? "credentials") : params.error;
+  const error = errorKey ? (ERRORS[errorKey] ?? "Something went wrong. Please try again.") : null;
+  return <>
+    <h1 className="display text-[2.1rem]">Welcome back</h1>
+    <p className="mt-2 mb-7 text-muted">Sign in to continue your course.</p>
+    {googleEnabled && <><GoogleButton next={next} /><OrDivider /></>}
+    <form action={loginAction} className="grid gap-4">
+      {error && <Alert tone="danger" live>{error}{errorKey === "unverified" && <> <Link className="link" href={`/verify-email?email=${encodeURIComponent(params.email ?? "")}`}>Send a new link</Link></>}</Alert>}
+      <input type="hidden" name="next" value={next} />
+      <TextField label="Email address" name="email" type="email" autoComplete="email" inputMode="email" required defaultValue={params.email} />
+      <TextField label="Password" name="password" type="password" autoComplete="current-password" required />
+      <div className="-mt-1 text-right text-sm"><Link className="link" href="/forgot-password">Forgot password?</Link></div>
+      <RecaptchaWidget siteKey={process.env.RECAPTCHA_SITE_KEY} />
+      <SubmitButton size="lg" pendingText="Signing in…">Sign in</SubmitButton>
+    </form>
+    <p className="mt-6 text-center text-sm text-muted">New to Learn Hyrax? <Link className="link" href="/signup">Create an account</Link></p>
+  </>;
 }

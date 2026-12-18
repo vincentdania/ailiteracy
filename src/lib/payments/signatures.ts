@@ -7,7 +7,3 @@ export function verifyPaystackSignature(payload: string, signature: string | nul
   const right = Buffer.from(signature);
   return left.length === right.length && timingSafeEqual(left, right);
 }
-
-export function mockPaymentSignature(payload: string, secret: string) {
-  return createHmac("sha256", secret).update(payload).digest("hex");
-}

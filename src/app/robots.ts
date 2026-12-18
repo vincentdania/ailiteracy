@@ -1,10 +1,10 @@
 import type { MetadataRoute } from "next";
-
-const siteUrl = (process.env.NEXTAUTH_URL ?? "http://localhost:3000").replace(/\/$/, "");
+import { siteUrl } from "@/lib/utils";
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: { userAgent: "*", allow: "/", disallow: ["/admin", "/api/", "/dashboard", "/checkout", "/onboarding", "/referrals"] },
-    sitemap: `${siteUrl}/sitemap.xml`,
+    rules: [{ userAgent: "*", allow: "/", disallow: ["/admin", "/dashboard", "/learn", "/account", "/checkout", "/api/"] }],
+    sitemap: siteUrl("/sitemap.xml"),
+    host: siteUrl(),
   };
 }
