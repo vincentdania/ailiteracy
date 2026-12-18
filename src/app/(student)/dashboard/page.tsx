@@ -125,8 +125,11 @@ export default async function DashboardPage() {
       </section>
       <section className="card grid content-start gap-3 p-6" aria-labelledby="starter-kit">
         <div className="flex items-center gap-3"><Archive aria-hidden className="size-6 text-accent" /><h2 id="starter-kit" className="font-semibold">Personal AI Agent Starter Kit</h2></div>
-        <p className="text-sm text-muted">Tested SKILL.md templates, deployment guides and eight starter skills, ready to copy into Hermes.</p>
-        <a href="/api/starter-kit" download className={buttonClasses({ variant: "secondary", className: "w-fit" })}>Download the kit (ZIP)</a>
+        <p className="text-sm text-muted">Tested SKILL.md templates, deployment guides and eight starter skills, ready to copy into Hermes. Plus a cheat sheet of prompts for getting Claude&apos;s help to install, configure and update your agent.</p>
+        <div className="flex flex-wrap gap-3">
+          <a href="/api/starter-kit" download className={buttonClasses({ variant: "secondary", className: "w-fit" })}>Download the kit (ZIP)</a>
+          <a href="/api/downloads/claude-cheat-sheet" download className={buttonClasses({ variant: "secondary", className: "w-fit" })}>Claude prompts cheat sheet (PDF)</a>
+        </div>
       </section>
     </div>
 

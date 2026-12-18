@@ -83,4 +83,8 @@ This creates a zip file of your Hermes settings, skills and chats in your home f
 
 > **Stay safe:** A backup zip contains your secrets. Do not email it, upload it to a shared drive or post it in the community.
 
+## Get Claude's help
+
+Stuck on an error you can't read? The **Claude prompts cheat sheet** (a PDF on your course page and in the Starter Kit) has copy-and-paste prompts for asking Claude to help you install, configure and update Hermes, one step at a time. Its first rule matters most: remove any keys from an error before you paste it, and never paste a key into Claude.
+
 > **Exercise:** Run `hermes doctor` and `hermes status`. Copy any warnings into `my-agent-notes`, and for each one write whether you fixed it or whether it is expected at this stage (for example, Telegram not set up yet).

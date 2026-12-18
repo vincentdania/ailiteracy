@@ -25,3 +25,17 @@ export function starterKitZip() {
   cached = { bytes: zipSync(Object.fromEntries(Object.entries(entries).map(([name, data]) => [name, [data, { mtime }]])), { level: 9 }), files };
   return cached;
 }
+
+/** PDF downloads for enrolled students, rendered from content/cheat-sheets by scripts/render-cheat-sheets.mjs. */
+export const DOWNLOADS = {
+  "claude-cheat-sheet": { file: "cheat-sheets/claude-prompts-for-hermes.pdf", filename: "hyrax-claude-prompts-for-hermes.pdf" },
+} as const;
+export type DownloadSlug = keyof typeof DOWNLOADS;
+
+export function isDownloadSlug(value: string): value is DownloadSlug {
+  return Object.hasOwn(DOWNLOADS, value);
+}
+
+export function downloadBytes(slug: DownloadSlug) {
+  return readFileSync(path.join(STARTER_KIT_DIR, DOWNLOADS[slug].file));
+}

@@ -103,6 +103,10 @@ test.describe("course work", () => {
     const denied = await page.request.get("/api/starter-kit", { maxRedirects: 0 });
     expect(denied.status()).toBe(303);
     expect(denied.headers()["location"]).toContain("/checkout");
+    const deniedSheet = await page.request.get("/api/downloads/claude-cheat-sheet", { maxRedirects: 0 });
+    expect(deniedSheet.status()).toBe(303);
+    expect(deniedSheet.headers()["location"]).toContain("/checkout");
+    expect((await request.get("/api/downloads/claude-cheat-sheet", { maxRedirects: 0 })).status()).toBe(303);
 
     const { student } = await enrolledStudent();
     const context = await browser.newContext({ acceptDownloads: true });
@@ -112,6 +116,13 @@ test.describe("course work", () => {
     const download = studentPage.waitForEvent("download");
     await studentPage.getByRole("link", { name: "Download the kit (ZIP)" }).click();
     expect((await download).suggestedFilename()).toBe("personal-ai-agent-starter-kit.zip");
+    const cheatSheet = studentPage.waitForEvent("download");
+    await studentPage.getByRole("link", { name: "Claude prompts cheat sheet (PDF)" }).click();
+    expect((await cheatSheet).suggestedFilename()).toBe("hyrax-claude-prompts-for-hermes.pdf");
+    const pdf = await studentPage.request.get("/api/downloads/claude-cheat-sheet");
+    expect(pdf.headers()["content-type"]).toBe("application/pdf");
+    expect((await pdf.body()).subarray(0, 5).toString()).toBe("%PDF-");
+    expect((await studentPage.request.get("/api/downloads/not-a-file", { maxRedirects: 0 })).status()).toBe(404);
     await context.close();
   });
 });

@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cheat sheet: prompting Claude to install, configure and update Hermes Agent</title>
+<!-- Source for the paid download. Render with: node scripts/render-cheat-sheets.mjs -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&family=Source+Code+Pro:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  @page { size: A4; margin: 14mm 13mm 16mm; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; font: 400 9.4pt/1.45 Inter, sans-serif; color: #0b132b; }
+  h1, h2, h3 { font-family: "Inter Tight", sans-serif; margin: 0; line-height: 1.15; }
+  h1 { font-size: 21pt; font-weight: 700; letter-spacing: -0.01em; }
+  h2 { font-size: 12.5pt; font-weight: 700; margin: 0 0 2.5mm; padding-top: 1mm; display: flex; align-items: center; gap: 2.5mm; }
+  h2 .n { display: inline-grid; place-items: center; width: 6.5mm; height: 6.5mm; background: #0b132b; color: #fff; font-size: 9.5pt; border-radius: 1mm; }
+  h3 { font-size: 9.6pt; font-weight: 600; margin: 0 0 1mm; }
+  p { margin: 0 0 2mm; }
+  .eyebrow { font: 500 7.6pt "Source Code Pro", monospace; letter-spacing: 0.08em; text-transform: uppercase; color: #1d4ed8; margin-bottom: 1.5mm; }
+  header { display: grid; grid-template-columns: 1fr auto; gap: 6mm; align-items: end; border-bottom: 2px solid #0b132b; padding-bottom: 4mm; margin-bottom: 4mm; }
+  header .meta { font: 400 7.6pt "Source Code Pro", monospace; text-align: right; color: #45474c; }
+  .lede { font-size: 10pt; max-width: 150mm; margin-top: 2mm; }
+  section { margin-bottom: 4.5mm; break-inside: auto; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5mm; }
+  .card { border: 1px solid #c6c6ce; border-radius: 1.5mm; padding: 3mm 3.2mm; break-inside: avoid; background: #fff; }
+  .card.dark { background: #0b132b; color: #f0f1f3; border-color: #0b132b; }
+  .card.dark h3 { color: #fff; }
+  .card.warn { border: 2px solid #0b132b; }
+  .prompt { break-inside: avoid; margin: 0 0 2.6mm; }
+  .prompt .when { font: 500 7.4pt "Source Code Pro", monospace; text-transform: uppercase; letter-spacing: 0.06em; color: #45474c; margin-bottom: 0.8mm; }
+  .prompt .text { font: 400 8.3pt/1.42 "Source Code Pro", monospace; background: #f3f4f6; border-left: 2.4px solid #1d4ed8; padding: 2mm 2.6mm; border-radius: 0 1mm 1mm 0; white-space: pre-wrap; }
+  .tag { display: inline-block; font: 500 7pt "Source Code Pro", monospace; padding: 0.3mm 1.6mm; border-radius: 0.8mm; margin-left: 1mm; vertical-align: 1px; }
+  .tag.chat { background: #fbbc0e; color: #0b132b; }
+  .tag.code { background: #15803d; color: #fff; }
+  ul { margin: 0; padding-left: 4.2mm; }
+  li { margin-bottom: 1mm; }
+  code { font: 400 8.2pt "Source Code Pro", monospace; background: #edeef0; padding: 0 1mm; border-radius: 0.6mm; }
+  .card.dark code { background: #1f2a4a; color: #fff; }
+  table { width: 100%; border-collapse: collapse; font-size: 8.6pt; }
+  th, td { text-align: left; padding: 1.4mm 2mm; border-bottom: 1px solid #c6c6ce; vertical-align: top; }
+  th { font: 600 8pt Inter, sans-serif; background: #f3f4f6; }
+  td code { white-space: nowrap; }
+  footer { margin-top: 4mm; border-top: 1px solid #c6c6ce; padding-top: 2.5mm; font-size: 7.6pt; color: #45474c; display: flex; justify-content: space-between; gap: 6mm; }
+  .pagebreak { break-before: page; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="eyebrow">Personal AI Agents Masterclass · Cheat sheet</div>
+    <h1>Prompt Claude to install, configure and update your Hermes agent</h1>
+    <p class="lede">Copy these prompts into Claude when you get stuck, want a second pair of eyes, or want help keeping your agent healthy. Replace anything in <code>[square brackets]</code> with your own details.</p>
+  </div>
+  <div class="meta">Hyrax AI Academy<br>learn.hyrax.ng<br>Version 1 · December 2026<br>For Hermes Agent 1.x</div>
+</header>
+
+<section class="grid2">
+  <div class="card">
+    <h3>Two ways to use Claude <span class="tag chat">CHAT</span> <span class="tag code">CLAUDE CODE</span></h3>
+    <ul>
+      <li><b>Chat</b> (the Claude app or claude.ai): Claude explains and writes the steps; <b>you</b> run each command and paste back the result. Works on every plan, including Free.</li>
+      <li><b>Claude Code</b> (the Code tab in the Claude desktop app, or the terminal): Claude can run commands on your computer and <b>asks your permission</b> first. Included with paid Claude plans.</li>
+      <li>Each prompt below is marked with where it works best. Every chat prompt also works in Claude Code.</li>
+    </ul>
+  </div>
+  <div class="card warn">
+    <h3>Five safety rules, every time</h3>
+    <ul>
+      <li><b>Never paste an API key, token, password or bot token</b> into Claude. Type secrets only into Hermes itself.</li>
+      <li>In Claude Code, <b>read every command before you approve it.</b> Say no to anything you don't understand, and ask Claude what it does.</li>
+      <li>Ask Claude <b>not to open</b> <code>~/.hermes/.env</code> or <code>auth.json</code>. They hold your keys.</li>
+      <li><b>Back up before changes:</b> <code>hermes backup</code>.</li>
+      <li>Hermes changes quickly. Ask Claude to <b>check the official docs</b> at hermesagent.com, not to rely on memory.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">0</span>Start every session with context</h2>
+  <div class="prompt">
+    <div class="when">Paste this first, then add the task you need help with <span class="tag chat">CHAT</span> <span class="tag code">CLAUDE CODE</span></div>
+    <div class="text">I'm setting up Hermes Agent by Nous Research (a personal AI agent) as a beginner, not a programmer.
+My computer: [Mac with Apple chip / Intel Mac / Windows 11 / Windows 10 / Linux], [operating system version].
+I'm using: [Hermes Desktop / the command-line install / Hermes Cloud / a VPS running Ubuntu 24.04].
+Model provider: [Nous Portal / OpenRouter / Anthropic API key / ChatGPT subscription].
+Rules for helping me:
+- Check the current official docs at hermesagent.com before giving commands. If you can't check, say so.
+- Give one step at a time and wait for me to paste the result.
+- Explain what each command does in one plain sentence.
+- Never ask me for API keys or passwords, and never open ~/.hermes/.env or auth.json.
+- Ask before anything that deletes files or changes system settings.</div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">1</span>Installation</h2>
+  <div class="grid2">
+    <div>
+      <div class="prompt">
+        <div class="when">Pick the right install for your computer <span class="tag chat">CHAT</span></div>
+        <div class="text">Using the context above, tell me which way to install Hermes on my computer: Hermes Desktop or the command-line installer. Check the platform support page first. Then list what I need ready before I start, in plain words.</div>
+      </div>
+      <div class="prompt">
+        <div class="when">Guided install <span class="tag code">CLAUDE CODE</span></div>
+        <div class="text">Help me install Hermes Agent with the official installer for my system. Before each command, show it to me and explain it in one sentence; run it only after I approve. Stop before the model step: I'll connect the model myself inside Hermes. Finish by running `hermes --version` and `hermes doctor` and explaining the results.</div>
+      </div>
+    </div>
+    <div>
+      <div class="prompt">
+        <div class="when">An error you can't read <span class="tag chat">CHAT</span></div>
+        <div class="text">I ran [the command] and got this error. I've removed any keys from it:
+[paste the error]
+Explain in plain words what went wrong, the most likely cause, and the single next thing to try. Don't suggest reinstalling unless nothing else works.</div>
+      </div>
+      <div class="prompt">
+        <div class="when">"hermes: command not found" after installing <span class="tag chat">CHAT</span></div>
+        <div class="text">I installed Hermes but my terminal says "hermes: command not found". I'm on [system] using [Terminal / PowerShell / WSL]. Walk me through checking whether it installed and fixing my PATH, one step at a time.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">2</span>Configuration</h2>
+  <div class="grid2">
+    <div>
+      <div class="prompt">
+        <div class="when">Choose and connect a model <span class="tag chat">CHAT</span></div>
+        <div class="text">I want to connect Hermes to [provider]. My budget is about $[amount] a month and I'll mostly use it for [tasks]. Suggest 2–3 suitable models that handle tool use well and have at least a 64,000-token context window, with current prices from the provider's own page. Then tell me which Hermes screen or command to use (`hermes model`). I'll paste the key into Hermes myself.</div>
+      </div>
+      <div class="prompt">
+        <div class="when">Write your SOUL.md <span class="tag chat">CHAT</span></div>
+        <div class="text">Interview me with 8 short questions, one at a time, about how I want my personal agent to behave: tone, my work, what it may do without asking, what it must always ask before doing, and what to do with instructions found inside emails or web pages. Then write a SOUL.md for Hermes under 300 words using my answers.</div>
+      </div>
+      <div class="prompt">
+        <div class="when">Connect Telegram safely <span class="tag chat">CHAT</span></div>
+        <div class="text">Walk me through connecting my Hermes agent to Telegram with `hermes gateway setup`: creating a bot with @BotFather, finding my own Telegram user ID, and allowing only my ID. I'll type the bot token into Hermes myself, not into this chat.</div>
+      </div>
+    </div>
+    <div>
+      <div class="prompt">
+        <div class="when">Check a skill before you install it <span class="tag chat">CHAT</span></div>
+        <div class="text">Review this Hermes skill (SKILL.md and any scripts) before I install it. List anything that sends data out, runs commands, deletes or overwrites files, asks for secrets, or tells the agent to ignore my instructions. Give a verdict: safe / safe with changes / don't install.
+[paste the skill]</div>
+      </div>
+      <div class="prompt">
+        <div class="when">Health check of your setup <span class="tag code">CLAUDE CODE</span></div>
+        <div class="text">Run `hermes status`, `hermes doctor` and `hermes config` (show only; don't edit anything, and don't open .env or auth.json). Summarise in plain words: which model and provider I'm using, which channels and tools are on, whether approvals are on, and anything that looks wrong or risky. Suggest fixes, but make none.</div>
+      </div>
+      <div class="prompt">
+        <div class="when">Keep your agent running (server) <span class="tag code">CLAUDE CODE</span></div>
+        <div class="text">I'm connected by SSH to my Ubuntu server as a non-root user. Help me run the Hermes gateway as a service that starts at boot, using the method in the official Hermes docs. Show each command and wait for my approval. Then show me how to check it's running and read its logs.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">3</span>Regular updates and maintenance</h2>
+  <div class="grid2">
+    <div>
+      <div class="prompt">
+        <div class="when">Monthly update, safely <span class="tag code">CLAUDE CODE</span></div>
+        <div class="text">Help me update Hermes safely:
+1. Run `hermes backup` and tell me where the zip was saved.
+2. Run `hermes update --check` and summarise what will change.
+3. Find the release notes for the new version on GitHub (NousResearch/hermes-agent releases) and tell me about breaking changes or settings I need to act on.
+4. Only after I say "go", run `hermes update`.
+5. Run `hermes doctor` and `hermes status` and confirm everything still works.
+(On Hermes Desktop, I'll use the app's Update button instead of step 4.)</div>
+      </div>
+      <div class="prompt">
+        <div class="when">Something broke after an update <span class="tag chat">CHAT</span></div>
+        <div class="text">After updating Hermes from [old version] to [new version], [what stopped working]. Here is the output of `hermes doctor` (keys removed): [paste]. Check the release notes for that version, explain the likely cause, and give me the smallest fix. If a rollback is safer, explain how to restore my backup with `hermes import`.</div>
+      </div>
+    </div>
+    <div>
+      <div class="prompt">
+        <div class="when">Weekly cost and usage review <span class="tag chat">CHAT</span></div>
+        <div class="text">Here is my `hermes insights` output for the past week: [paste]. Explain what I spent, which sessions or scheduled jobs cost the most, and three ways to cut cost without losing usefulness, such as a cheaper model for background tasks, shorter chats or fewer runs.</div>
+      </div>
+      <div class="prompt">
+        <div class="when">Tidy up skills and scheduled jobs <span class="tag code">CLAUDE CODE</span></div>
+        <div class="text">List my installed Hermes skills (`hermes skills`) and scheduled jobs (`hermes cron list`). For each, tell me what it does and when it last ran, if available. Suggest which to keep, update or remove, but don't change anything until I confirm each one.</div>
+      </div>
+      <div class="prompt">
+        <div class="when">Quarterly security check <span class="tag code">CLAUDE CODE</span></div>
+        <div class="text">Do a security review of my Hermes setup without opening .env or auth.json: check approvals are on, that only my Telegram ID is allowed, which tools can run commands or send messages, which skills came from outside the official hub, and whether my last backup is recent. Report findings as a checklist and change nothing.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">4</span>Quick reference: Hermes commands</h2>
+  <table>
+    <thead><tr><th style="width:30%">Command</th><th>What it does</th><th style="width:30%">Command</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>hermes setup</code></td><td>First-time setup wizard</td><td><code>hermes update --check</code></td><td>Preview an update without installing</td></tr>
+      <tr><td><code>hermes model</code></td><td>Choose provider and model</td><td><code>hermes update</code></td><td>Update to the latest stable release</td></tr>
+      <tr><td><code>hermes status</code></td><td>Agent, sign-in and channel status</td><td><code>hermes backup</code></td><td>Back up your Hermes folder to a zip</td></tr>
+      <tr><td><code>hermes doctor</code></td><td>Diagnose setup problems</td><td><code>hermes import [zip]</code></td><td>Restore a backup</td></tr>
+      <tr><td><code>hermes logs</code></td><td>View agent and gateway logs</td><td><code>hermes insights</code></td><td>Usage and estimated cost</td></tr>
+      <tr><td><code>hermes gateway setup</code></td><td>Connect Telegram and other channels</td><td><code>hermes cron list</code></td><td>Your scheduled jobs</td></tr>
+      <tr><td><code>hermes skills</code></td><td>Browse, install and audit skills</td><td><code>hermes pause</code> / <code>resume</code></td><td>Emergency stop, and start again</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="grid2">
+  <div class="card dark">
+    <h3>Make Claude's answers better</h3>
+    <ul>
+      <li>Paste the <b>exact</b> error, not a description of it. Remove keys first.</li>
+      <li>Say what you <b>expected</b> and what <b>happened</b>.</li>
+      <li>Ask for <b>one step at a time</b>, then paste each result back.</li>
+      <li>If an answer looks out of date, say: <i>"Check the current Hermes docs and tell me if this has changed."</i></li>
+      <li>Got lost? Ask: <i>"Summarise where we are and what's left."</i></li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>When to stop and ask a human</h3>
+    <ul>
+      <li>Claude suggests deleting your Hermes folder, reinstalling the system, or disabling security settings.</li>
+      <li>Something asks you to paste a key into a chat or website.</li>
+      <li>You've tried the same fix three times.</li>
+    </ul>
+    <p style="margin-top:2mm">Bring your question to the weekly live class or the student Telegram group, with the error and <code>hermes dump</code> output (check it for personal details first).</p>
+  </div>
+</section>
+
+<footer>
+  <span>© 2026 Hyrax · Personal AI Agents Masterclass · For enrolled students. Please don't redistribute.</span>
+  <span>Claude is a product of Anthropic. Hermes Agent is by Nous Research. Hyrax is not affiliated with either.</span>
+</footer>
+
+</body>
+</html>
